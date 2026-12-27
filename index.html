@@ -144,9 +144,13 @@
   </div>
 
   <script>
-    const FIREBASE_CONFIG = { apiKey: '', databaseURL: '', projectId: '' };
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBxgyiW8i25lZ-kAnnAUi9_eYpTQ4H6SXg',
+      databaseURL: 'https://ess-seminar-2026-default-rtdb.firebaseio.com',
+      projectId: 'ess-seminar-2026'
+    };
     const ROOM = 'ess2026';
-    const HOST_CODE = '1234';
+    const HOST_CODE = '0715';
 
     const deviceId = localStorage.getItem('ess_device_id') || ('dev_' + Math.random().toString(36).slice(2, 12));
     localStorage.setItem('ess_device_id', deviceId);
