@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피날레 스피드 퀴즈 (20문항) · 지구시스템과학 융합연구 세미나</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --card-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.55rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.primary { background: var(--accent); color: #0b1120; }
+    .btn.green { background: var(--green); color: #0b1120; }
+    .btn.amber { background: var(--amber); color: #0b1120; }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); }
+
+    input[type="text"], select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pill {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .pill.amber { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+    .timer {
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+    }
+    .q-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .options.ox { grid-template-columns: 1fr 1fr; max-width: 520px; }
+    @media (max-width: 680px) { .options { grid-template-columns: 1fr; } }
+    .opt-btn {
+      text-align: left;
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .opt-btn.correct { border-color: var(--green); background: rgba(16, 185, 129, 0.18); }
+    .opt-btn.wrong { border-color: var(--red); background: rgba(244, 63, 94, 0.16); }
+    .opt-btn:disabled { cursor: default; opacity: 0.92; }
+
+    .explain {
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 4px solid var(--green);
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .explain.show { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    th { color: var(--muted); }
+    .hidden { display: none !important; }
+    .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>피날레 온라인 스피드 퀴즈 (20문항)</h1>
+        <div class="sub">지구시스템과학 융합연구 세미나 · 위성 × 생태 · OX &amp; 4지선다 (문제당 1분 자동)</div>
+      </div>
+      <div class="row">
+        <a class="btn ghost" href="index.html">← 1부 기억의 조각</a>
+        <button class="btn ghost" onclick="toggleBoard()">개인 점수판</button>
+      </div>
+    </header>
+
+    <!-- 참가자 고정 & 자동 타이머 설정 -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <select id="player-select" onchange="switchPlayer()"></select>
+          <input id="new-player-name" type="text" placeholder="참가자 추가 (예: 지수_위성)" />
+          <button class="btn ghost" onclick="addPlayer()">추가/고정</button>
+          <select id="mode-select" onchange="renderQ()">
+            <option value="solo">개인 풀이(속도 가중치)</option>
+            <option value="host">진행자/스크린 모드(정답 공개용)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label class="toggle-lbl">
+            <input type="checkbox" id="auto-advance" />
+            <span>0초 시 자동 다음 문제</span>
+          </label>
+          <span class="pill amber" id="player-score">개인 누적 0점</span>
+          <span class="pill" id="player-progress">0 / 20 풀이</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 문제 영역 -->
+    <section class="card" id="quiz-card">
+      <div class="top-meta">
+        <div class="row">
+          <span class="pill" id="q-index">Q1 / 20</span>
+          <span class="pill" id="q-domain">위성</span>
+          <span class="pill" id="q-type">4지선다</span>
+        </div>
+        <div class="row">
+          <div class="timer" id="timer">01:00</div>
+          <button class="btn primary" onclick="startAutoTimer()">재시작</button>
+          <button class="btn ghost" onclick="togglePauseTimer()" id="pause-btn">일시정지</button>
+        </div>
+      </div>
+
+      <div class="q-title" id="q-title"></div>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explain"></div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <button class="btn green" onclick="revealCurrent()">정답/해설 공개</button>
+          <span class="sub" id="q-status-text"></span>
+        </div>
+        <div class="row">
+          <button class="btn ghost" onclick="prevQ()">← 이전</button>
+          <button class="btn primary" onclick="nextQ()">다음 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 참가자 고정 개인 점수판 -->
+    <section class="card hidden" id="board-card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3>고정 참가자 개인 점수판 (로컬 유지)</h3>
+        <div class="row">
+          <button class="btn amber" onclick="copyCSV()">CSV 복사</button>
+          <button class="btn red" onclick="resetAllScores()">점수만 초기화</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>순위</th><th>참가자</th><th>풀이 수</th><th>정답 수</th><th>속도 가중 총점</th></tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const QUESTION_SEC = 60;
+    const STORAGE_KEY = 'ess_quiz_fixed_v1';
+
+    const QUESTIONS = [
+      { domain: "위성", type: "4지선다", q: "광학 위성 영상에서 구름·그림자 마스킹이 특히 치명적인 분석은?", opts: ["시계열 식생 변화탐지", "지자기 편각 측정", "해저 지형 측심", "대기압 연직 프로파일"], ans: 0, exp: "구름/그림자 결측이 잦으면 계절 피크와 실제 교란을 구분하기 어렵습니다." },
+      { domain: "위성", type: "OX", q: "SAR(합성개구레이더)는 구름을 투과해 관측할 수 있어 우기 모니터링에 유리하다.", opts: ["O", "X"], ans: 0, exp: "마이크로파 대역을 사용해 광학 센서보다 구름 영향이 적습니다." },
+      { domain: "위성", type: "4지선다", q: "고밀도 열대·온대 숲에서 NDVI가 잘 오르지 않고 포화되는 현상의 주된 원인은?", opts: ["엽면적지수(LAI) 증가에 따른 반사율 둔화", "지구 자전 속도 감소", "태양 상수 급락", "GPS 위성 궤도 이탈"], ans: 0, exp: "적색광 흡수가 포화 구간에 접어들면 바이오매스 차이를 반영하기 어려워집니다." },
+      { domain: "위성", type: "OX", q: "일반적으로 공간해상도가 더 세밀해질수록 재방문 주기는 짧아지는 경향이 있다.", opts: ["O", "X"], ans: 1, exp: "스 swath 폭·데이터량 제약 때문에 고해상도일수록 재방문 주기가 길어지는 트레이드오프가 흔합니다." },
+      { domain: "위성", type: "4지선다", q: "대기보정 없이 원시 복사휘도(TOA)만 쓸 때 가장 생기기 쉬운 문제는?", opts: ["에어로졸·수증기 차이로 인한 시계열 왜곡", "픽셀 좌표계 소실", "파일 확장자 손상", "투영법 자동 삭제"], ans: 0, exp: "관측일별 대기 상태 차이가 지표 반사율 변화처럼 섞일 수 있습니다." },
+      { domain: "위성", type: "4지선다", q: "식생 시계열에서 계절 변동을 분리한 뒤 브레이크포인트를 찾는 목적은?", opts: ["산불·벌목·병해충 등 실제 교란 시점 탐지", "카메라 렌즈 초점 교정", "해수면 염분 단위 변환", "위성 연료 잔량 계산"], ans: 0, exp: "계절성 잔차에서 급격한 낙폭을 잡으면 교란 이벤트를 분리하기 쉽습니다." },
+      { domain: "위성", type: "OX", q: "래스터 연산에서 NoData 값을 0으로 잘못 치환하면 평균·추세 추정치가 왜곡될 수 있다.", opts: ["O", "X"], ans: 0, exp: "결측이 0으로 들어가면 인위적인 급락(0값)이 생깁니다." },
+      { domain: "생태", type: "4지선다", q: "광반응 곡선에서 빛이 더 강해져도 광합성 속도가 늘지 않는 구간은?", opts: ["광포화점(Light saturation)", "광보상점 이하 구간", "호흡 정지 구간", "증산 소멸 구간"], ans: 0, exp: "RuBisCO 재생이나 CO2 확산 등 다른 제한 요인이 병목이 됩니다." },
+      { domain: "생태", type: "OX", q: "강우 이벤트 직후 식생 그린니스 반응에는 시차(lag)가 나타날 수 있다.", opts: ["O", "X"], ans: 0, exp: "토양수분 침투·뿌리 흡수·엽면 발달에 시간이 걸립니다." },
+      { domain: "생태", type: "4지선다", q: "교란 이후 원래 상태로 돌아가지 않고 다른 군집·상태로 굳어지는 개념은?", opts: ["대체안정상태(Alternative stable states)", "열역학 제0법칙", "도플러 효과", "코리올리 편향"], ans: 0, exp: "임계점을 넘으면 복원력이 약해져 다른 평형 상태에 머물 수 있습니다." },
+      { domain: "생태", type: "4지선다", q: "인접한 현장 플롯 간 공간 자기상관이 높을 때 주의할 점은?", opts: ["표본 독립성 가정 위배로 유의수준 과대평가", "단위계 자동 변환", "위도·경도 부호 반전", "종명 알파벳 정렬 오류"], ans: 0, exp: "가까운 지점끼리 비슷하면 실질적 자유도가 줄어듭니다." },
+      { domain: "생태", type: "OX", q: "토양 호흡은 온도와 수분 조건이 맞물려 비선형적으로 변할 수 있다.", opts: ["O", "X"], ans: 0, exp: "과건조나 과습 모두 미생물 활성을 억제할 수 있습니다." },
+      { domain: "생태", type: "4지선다", q: "장기 모니터링에서 관측자 교체로 생길 수 있는 대표적 리스크는?", opts: ["식별 기준·기록 편향(Observer bias)", "지구 공전 궤도 변경", "적외선 파장 이동", "전파 수신 불가"], ans: 0, exp: "피복 추정이나 종 동정 기준을 맞추는 프로토콜이 필요합니다." },
+      { domain: "생태", type: "OX", q: "낙엽 분해 속도는 기후 외에도 리터 화학조성(C:N비 등)의 영향을 받는다.", opts: ["O", "X"], ans: 0, exp: "리그닌·질소 함량 차이가 분해율을 크게 좌우합니다." },
+      { domain: "교차", type: "4지선다", q: "연간 식생 곡선에서 여름 한가운데가 움푹 파인 이중 피크의 유력한 설명은?", opts: ["장마·건기 수분 스트레스 또는 구름/관측 제약", "북반구 겨울 일조 급증", "지자기 역전", "해수면 고정"], ans: 0, exp: "생태적 고온건조 스트레스와 원격탐사 결측/노이즈가 함께 검토됩니다." },
+      { domain: "교차", type: "OX", q: "p < 0.01이 나오면 표본 크기나 공간 자기상관과 무관하게 생태적 의미가 보장된다.", opts: ["O", "X"], ans: 1, exp: "통계적 유의성과 현장·생태적 효과 크기(effect size)는 별개입니다." },
+      { domain: "교차", type: "4지선다", q: "산불·산사태 조기경보에서 오탐(False Positive)을 줄이려다 생기기 쉬운 위험은?", opts: ["실제 위험을 놓치는 미탐(False Negative) 증가", "해상도 자동 향상", "데이터 용량 0화", "라벨 자동 생성"], ans: 0, exp: "임계치를 높이면 경보 횟수는 줄지만 대응 타이밍을 놓칠 수 있습니다." },
+      { domain: "교차", type: "4지선다", q: "연구 결과 그림에서 불확실성 구간을 숨기고 평균선만 제시할 때 생기는 한계는?", opts: ["예측 신뢰도·분산 정보 손실", "색상 대비 향상", "축 눈금 자동 삭제", "파일 용량 감소"], ans: 0, exp: "구간별 관측 밀도와 오차 폭을 함께 봐야 과신을 피할 수 있습니다." },
+      { domain: "교차", type: "OX", q: "다중 센서 융합 시 해상도·타이밍 정합이 어긋나면 가짜 변화 신호가 생길 수 있다.", opts: ["O", "X"], ans: 0, exp: "코레지스트레이션과 관측 창(window) 정렬이 중요합니다." },
+      { domain: "교차", type: "4지선다", q: "1부 '기억의 조각'에서 3인 혼성 팀을 구성할 때의 핵심 취지는?", opts: ["위성·생태 관점 교차와 팀 내 의사결정 경험", "계산기 사용 금지", "문제 수 축소", "동점 무효화"], ans: 0, exp: "서로 다른 연구실의 시선이 만나는 융합 세미나 취지를 살리기 위함입니다." }
+    ];
+
+    function defaultState() {
+      return {
+        currentPlayer: '참가자_1',
+        players: ['참가자_1', '참가자_2', '참가자_3'],
+        answers: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!parsed || !Array.isArray(parsed.players)) return defaultState();
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function mergePlayersFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('players');
+      if (!raw) return;
+      const incoming = raw.split(',').map(s => decodeURIComponent(s).trim()).filter(Boolean);
+      if (incoming.length === 0) return;
+      incoming.forEach(name => {
+        if (!state.players.includes(name)) state.players.push(name);
+      });
+      state.currentPlayer = incoming[0];
+      saveState();
+    }
+
+    let state = loadState();
+    mergePlayersFromQuery();
+
+    let idx = 0;
+    let left = QUESTION_SEC;
+    let timerId = null;
+    let paused = false;
+
+    function fmt(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function ensurePlayerAnswers(p) {
+      if (!state.answers[p]) state.answers[p] = Array(QUESTIONS.length).fill(null);
+      return state.answers[p];
+    }
+
+    function renderPlayerSelect() {
+      const sel = document.getElementById('player-select');
+      sel.innerHTML = state.players
+        .map(p => `<option value="${p}" ${p === state.currentPlayer ? 'selected' : ''}>${p}</option>`)
+        .join('');
+    }
+
+    function addPlayer() {
+      const input = document.getElementById('new-player-name');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.players.includes(name)) state.players.push(name);
+      state.currentPlayer = name;
+      ensurePlayerAnswers(name);
+      input.value = '';
+      saveState();
+      renderPlayerSelect();
+      renderQ();
+      renderBoard();
+    }
+
+    function switchPlayer() {
+      state.currentPlayer = document.getElementById('player-select').value;
+      ensurePlayerAnswers(state.currentPlayer);
+      saveState();
+      renderQ();
+      renderBoard();
+    }
+
+    function startAutoTimer() {
+      clearInterval(timerId);
+      paused = false;
+      left = QUESTION_SEC;
+      document.getElementById('pause-btn').textContent = '일시정지';
+      document.getElementById('timer').textContent = fmt(left);
+
+      timerId = setInterval(() => {
+        if (paused) return;
+        if (left > 0) {
+          left--;
+          document.getElementById('timer').textContent = fmt(left);
+        } else {
+          clearInterval(timerId);
+          timerId = null;
+          revealCurrent();
+          if (document.getElementById('auto-advance').checked && idx < QUESTIONS.length - 1) {
+            setTimeout(() => { idx++; renderQ(); startAutoTimer(); }, 1800);
+          }
+        }
+      }, 1000);
+    }
+
+    function togglePauseTimer() {
+      paused = !paused;
+      document.getElementById('pause-btn').textContent = paused ? '재개' : '일시정지';
+    }
+
+    function getPlayerStats(p) {
+      const arr = ensurePlayerAnswers(p);
+      const answered = arr.filter(Boolean).length;
+      const correct = arr.filter(x => x && x.correct).length;
+      const score = arr.reduce((sum, x) => sum + (x ? x.score : 0), 0);
+      return { answered, correct, score };
+    }
+
+    function renderQ() {
+      const item = QUESTIONS[idx];
+      const mode = document.getElementById('mode-select').value;
+      const p = state.currentPlayer;
+      const arr = ensurePlayerAnswers(p);
+      const rec = arr[idx];
+
+      document.getElementById('q-index').textContent = `Q${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('q-domain').textContent = item.domain;
+      document.getElementById('q-type').textContent = item.type;
+      document.getElementById('q-title').textContent = item.q;
+
+      const stats = getPlayerStats(p);
+      document.getElementById('player-score').textContent = `개인 누적 ${stats.score}점`;
+      document.getElementById('player-progress').textContent = `${stats.answered} / ${QUESTIONS.length} 풀이`;
+      document.getElementById('q-status-text').textContent = rec
+        ? `제출 완료 (${rec.correct ? '정답' : '오답'} · +${rec.score}점)`
+        : '아직 미제출 (1회만 점수 반영)';
+
+      const box = document.getElementById('options');
+      box.className = item.type === 'OX' ? 'options ox' : 'options';
+      box.innerHTML = item.opts.map((opt, i) => {
+        const label = item.type === 'OX' ? opt : `${['①','②','③','④'][i]} ${opt}`;
+        let cls = 'opt-btn';
+        if (rec && rec.pick === i) cls += ' selected';
+        if ((mode === 'host' || (rec && rec.revealed))) {
+          if (i === item.ans) cls += ' correct';
+          else if (rec && rec.pick === i) cls += ' wrong';
+        }
+        const disabled = rec ? 'disabled' : '';
+        return `<button class="${cls}" ${disabled} onclick="pickOpt(${i})">${label}</button>`;
+      }).join('');
+
+      const exp = document.getElementById('explain');
+      if (rec && rec.revealed) {
+        exp.innerHTML = `<strong>정답:</strong> ${item.opts[item.ans]} · ${item.exp}`;
+        exp.classList.add('show');
+      } else {
+        exp.classList.remove('show');
+      }
+    }
+
+    function pickOpt(i) {
+      const p = state.currentPlayer;
+      const arr = ensurePlayerAnswers(p);
+      if (arr[idx]) return;
+      const item = QUESTIONS[idx];
+      const correct = i === item.ans;
+      const speedBonus = Math.round((left / QUESTION_SEC) * 50);
+      const score = correct ? 100 + speedBonus : 0;
+      arr[idx] = { pick: i, score, correct, revealed: false };
+      saveState();
+      renderQ();
+      renderBoard();
+    }
+
+    function revealCurrent() {
+      const p = state.currentPlayer;
+      const arr = ensurePlayerAnswers(p);
+      const item = QUESTIONS[idx];
+      arr[idx] = arr[idx] || { pick: null, score: 0, correct: false, revealed: true };
+      arr[idx].revealed = true;
+      saveState();
+      const exp = document.getElementById('explain');
+      exp.innerHTML = `<strong>정답:</strong> ${item.opts[item.ans]} · ${item.exp}`;
+      exp.classList.add('show');
+      renderQ();
+    }
+
+    function prevQ() { if (idx > 0) { idx--; renderQ(); startAutoTimer(); } }
+    function nextQ() { if (idx < QUESTIONS.length - 1) { idx++; renderQ(); startAutoTimer(); } }
+
+    function toggleBoard() {
+      document.getElementById('board-card').classList.toggle('hidden');
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const rows = state.players
+        .map(p => ({ name: p, ...getPlayerStats(p) }))
+        .sort((a, b) => b.score - a.score);
+      const tbody = document.getElementById('board-body');
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.answered} / 20</td>
+          <td>${r.correct} / 20</td>
+          <td><strong>${r.score}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function resetAllScores() {
+      state.answers = {};
+      saveState();
+      renderQ();
+      renderBoard();
+    }
+
+    function copyCSV() {
+      const rows = state.players.map(p => {
+        const s = getPlayerStats(p);
+        return `${p},${s.answered},${s.correct},${s.score}`;
+      });
+      navigator.clipboard.writeText(['player,answered,correct,score', ...rows].join('\n'))
+        .then(() => alert('CSV가 복사되었습니다.'));
+    }
+
+    renderPlayerSelect();
+    renderQ();
+    renderBoard();
+    startAutoTimer();
+  </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지구시스템과학 융합연구 세미나</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-sub: #0b1220; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #38bdf8; --green: #10b981; --red: #f43f5e;
+      --amber: #f59e0b; --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      min-height: 100vh; display: flex; flex-direction: column; padding: 20px;
+    }
+    .stage { width: 100%; max-width: 1120px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .error-banner { background: rgba(244,63,94,.16); border: 1px solid var(--red); color: #fecdd3; padding: 10px 14px; border-radius: 10px; font-size: .9rem; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .slide { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; min-height: 500px; display: flex; flex-direction: column; justify-content: center; }
+    .hidden { display: none !important; }
+    .hero { text-align: center; max-width: 780px; margin: 0 auto; width: 100%; }
+    .hero h1 { font-size: 2rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); margin-bottom: 16px; }
+    .pill { background: rgba(56,189,248,.16); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: .84rem; font-weight: 700; margin-left: 6px; }
+    .pill.ok { background: rgba(16,185,129,.18); color: var(--green); }
+    .pill.warn { background: rgba(245,158,11,.2); color: var(--amber); }
+    .pill.err { background: rgba(244,63,94,.2); color: #fda4af; }
+    .btn { background: #334155; color: var(--text); border: none; padding: 10px 18px; border-radius: 9px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); color: #0f172a; }
+    .btn.green { background: var(--green); color: #0f172a; }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); }
+    .btn.sm { padding: 6px 11px; font-size: .84rem; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    input[type="text"], input[type="password"] { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+    .result-box { background: var(--card-sub); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
+    .muted { color: var(--muted); font-size: .86rem; }
+    .roster-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .roster-chip { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: .82rem; }
+    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 18px; }
+    @media (max-width: 720px) { .vote-grid { grid-template-columns: 1fr; } }
+    .vote-btn { background: var(--card-sub); border: 2px solid var(--border); border-radius: 14px; padding: 24px 18px; color: var(--text); cursor: pointer; }
+    .vote-btn.picked { border-color: var(--green); background: rgba(16,185,129,.14); }
+    .bar-wrap { height: 18px; border-radius: 999px; background: #1e293b; overflow: hidden; display: flex; margin: 10px 0; }
+    .bar-1 { background: var(--accent); } .bar-2 { background: var(--amber); }
+    .ppt-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .host-panel { background: rgba(56,189,248,.08); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="stage">
+    <div class="error-banner hidden" id="error-banner"></div>
+    <div class="top-bar">
+      <div>
+        <strong>지구시스템과학 융합연구 세미나</strong>
+        <span class="pill" id="sync-pill">연결 대기 중</span>
+        <span class="pill ok" id="online-pill">접속 0명</span>
+      </div>
+      <div class="muted">슬라이드 <strong id="slide-num" style="color:var(--accent)">0</strong> / 4</div>
+    </div>
+
+    <section class="slide" id="slide-0">
+      <div class="hero">
+        <h1>Interdisciplinary Seminar on Earth System Science</h1>
+        <p>기기당 1명만 이름을 등록하고 대기하세요. 진행자가 시작하면 모든 화면이 함께 넘어갑니다.</p>
+
+        <div class="result-box" style="text-align:left; margin-bottom:16px;">
+          <div class="form-row" style="margin-bottom:6px;">
+            <input type="text" id="player-name-input" placeholder="내 이름 (예: 지수_위성)" style="flex:1; min-width:200px;" />
+            <button class="btn green sm" id="reg-name-btn" onclick="registerOnce()">이름 등록 (기기 1회)</button>
+            <span class="pill" id="roster-count-pill">등록 0명</span>
+          </div>
+          <div class="muted" id="my-name-status">등록 상태: 미등록</div>
+          <div class="roster-list" id="roster-list"></div>
+        </div>
+
+        <div class="form-row" style="justify-content:center;">
+          <span class="pill" id="host-status-pill">참가자 대기 화면</span>
+          <input type="password" id="host-code" placeholder="진행자 코드 (1234)" style="width:150px;" />
+          <button class="btn ghost sm" id="host-unlock-btn" onclick="toggleHostUnlock()">진행자 인증</button>
+        </div>
+        <button class="btn primary" id="start-btn" onclick="hostGoSlide(1)" disabled>시작하기 → (1번 양자택일)</button>
+      </div>
+    </section>
+
+    <section class="slide hidden" id="slide-1">
+      <div class="vote-grid">
+        <button class="vote-btn" id="vote-btn-1" onclick="submitVote(1)"><strong>1번</strong><br/>팀 (3인 혼성 희망)</button>
+        <button class="vote-btn" id="vote-btn-2" onclick="submitVote(2)"><strong>2번</strong><br/>개인 (1인 개인전 희망)</button>
+      </div>
+      <div class="form-row" style="justify-content:space-between;">
+        <div class="muted" id="my-vote-text">내 선택: 미투표</div>
+        <div class="pill warn" id="vote-count-pill">총 투표 0명</div>
+      </div>
+      <div class="result-box">
+        <div class="muted" id="vote-blind-msg">결과 비공개 중 — 진행자 공개 시 표시</div>
+        <div id="vote-reveal-content" class="hidden">
+          <div style="display:flex;justify-content:space-between;font-weight:700;">
+            <span id="stat-1">1번: 0명</span>
+            <span id="stat-2">2번: 0명</span>
+          </div>
+          <div class="bar-wrap"><div class="bar-1" id="bar-1"></div><div class="bar-2" id="bar-2"></div></div>
+          <div class="roster-list" id="vote-roster-detail"></div>
+        </div>
+      </div>
+      <div class="host-panel hidden" id="host-vote-panel">
+        <button class="btn green sm" onclick="hostToggleReveal()">결과 공개/숨기기</button>
+        <button class="btn red sm" onclick="hostResetVotes()">투표 초기화</button>
+      </div>
+    </section>
+
+    <section class="slide hidden" id="slide-2">
+      <div class="hero">
+        <h2>2. 그림 관찰 (10분)</h2>
+        <div style="margin:12px 0;"><img src="01_memory.png" alt="기억의 조각" style="max-width:100%;max-height:380px;border-radius:10px;" /></div>
+      </div>
+    </section>
+
+    <section class="slide hidden" id="slide-3">
+      <div class="hero">
+        <h2>3. 퀴즈 풀기 (1분×10)</h2>
+        <p>진행자 화면과 안내에 따라 진행하세요.</p>
+      </div>
+    </section>
+
+    <section class="slide hidden" id="slide-4">
+      <div class="hero">
+        <h2>4. 3부 스피드 퀴즈 이동</h2>
+        <button class="btn primary" onclick="goToQuizPage()">quiz.html 입장 →</button>
+      </div>
+    </section>
+
+    <footer class="ppt-footer" id="ppt-footer">
+      <button class="btn ghost" id="prev-slide-btn" onclick="hostPrevSlide()" disabled>← 이전</button>
+      <div class="muted" id="footer-note">진행자 클릭 시 전체 화면 동기화</div>
+      <button class="btn primary" id="next-slide-btn" onclick="hostNextSlide()" disabled>다음 →</button>
+    </footer>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = { apiKey: '', databaseURL: '', projectId: '' };
+    const ROOM = 'ess2026';
+    const HOST_CODE = '1234';
+
+    const deviceId = localStorage.getItem('ess_device_id') || ('dev_' + Math.random().toString(36).slice(2, 12));
+    localStorage.setItem('ess_device_id', deviceId);
+
+    let lockedName = localStorage.getItem('ess_locked_name') || '';
+    let isHostUnlocked = false;
+    let currentSlide = 0;
+    let revealVotes = false;
+    let myVote = Number(localStorage.getItem('ess_my_vote') || 0);
+    let playersMap = {}, votesMap = {}, presenceMap = {};
+    let roomRef = null;
+
+    function showError(msg) {
+      const b = document.getElementById('error-banner');
+      b.textContent = msg;
+      b.classList.remove('hidden');
+    }
+
+    function applySlideUI(n) {
+      currentSlide = Math.max(0, Math.min(4, Number(n) || 0));
+      for (let i = 0; i < 5; i++) document.getElementById('slide-' + i).classList.toggle('hidden', i !== currentSlide);
+      document.getElementById('slide-num').textContent = currentSlide;
+      document.getElementById('ppt-footer').classList.toggle('hidden', currentSlide === 0);
+      document.getElementById('prev-slide-btn').disabled = !isHostUnlocked || currentSlide <= 1;
+      document.getElementById('next-slide-btn').disabled = !isHostUnlocked || currentSlide >= 4;
+    }
+
+    function updateHostUI() {
+      const pill = document.getElementById('host-status-pill');
+      pill.textContent = isHostUnlocked ? '진행자 인증됨' : '참가자 대기 화면';
+      pill.classList.toggle('ok', isHostUnlocked);
+      document.getElementById('start-btn').disabled = !isHostUnlocked;
+      document.getElementById('host-vote-panel').classList.toggle('hidden', !isHostUnlocked);
+      document.getElementById('prev-slide-btn').disabled = !isHostUnlocked || currentSlide <= 1;
+      document.getElementById('next-slide-btn').disabled = !isHostUnlocked || currentSlide >= 4;
+    }
+
+    function toggleHostUnlock() {
+      if (isHostUnlocked) { isHostUnlocked = false; updateHostUI(); return; }
+      if (document.getElementById('host-code').value.trim() !== HOST_CODE) { alert('코드 불일치'); return; }
+      isHostUnlocked = true;
+      updateHostUI();
+    }
+
+    function renderRosterUI() {
+      const input = document.getElementById('player-name-input');
+      const btn = document.getElementById('reg-name-btn');
+      if (lockedName) {
+        input.value = lockedName;
+        input.disabled = true;
+        btn.disabled = true;
+        btn.textContent = '등록 완료(잠금)';
+        document.getElementById('my-name-status').textContent = `등록 상태: ${lockedName} (기기당 1회 고정)`;
+      }
+      const names = Object.values(playersMap || {}).filter(Boolean);
+      document.getElementById('roster-count-pill').textContent = `등록 ${names.length}명`;
+      document.getElementById('roster-list').innerHTML = names.map(n => `<span class="roster-chip">${n}</span>`).join('');
+    }
+
+    function registerOnce() {
+      if (lockedName) return;
+      const name = document.getElementById('player-name-input').value.trim();
+      if (!name) { alert('이름을 입력하세요.'); return; }
+      lockedName = name;
+      localStorage.setItem('ess_locked_name', lockedName);
+      playersMap[deviceId] = lockedName;
+      renderRosterUI();
+      if (roomRef) {
+        roomRef.child(`players/${deviceId}`).set(lockedName).catch(e => showError('이름 등록 실패: ' + e.message));
+        roomRef.child(`presence/${deviceId}/name`).set(lockedName).catch(() => {});
+      }
+    }
+
+    function hostGoSlide(n) {
+      if (!isHostUnlocked) return;
+      applySlideUI(n);
+      if (roomRef) roomRef.child('state').update({ slide: n }).catch(e => showError('슬라이드 전송 실패: ' + e.message));
+    }
+    function hostPrevSlide() { hostGoSlide(currentSlide - 1); }
+    function hostNextSlide() { hostGoSlide(currentSlide + 1); }
+
+    function submitVote(choice) {
+      myVote = choice;
+      localStorage.setItem('ess_my_vote', String(choice));
+      votesMap[deviceId] = { name: lockedName || '익명', choice };
+      renderVoteUI();
+      if (roomRef) roomRef.child(`votes/${deviceId}`).set({ name: lockedName || '익명', choice }).catch(e => showError('투표 실패: ' + e.message));
+    }
+
+    function hostToggleReveal() {
+      if (!isHostUnlocked) return;
+      revealVotes = !revealVotes;
+      renderVoteUI();
+      if (roomRef) roomRef.child('state').update({ reveal: revealVotes });
+    }
+    function hostResetVotes() {
+      if (!isHostUnlocked) return;
+      votesMap = {}; revealVotes = false;
+      renderVoteUI();
+      if (roomRef) { roomRef.child('votes').remove(); roomRef.child('state').update({ reveal: false }); }
+    }
+
+    function renderVoteUI() {
+      document.getElementById('vote-btn-1').classList.toggle('picked', myVote === 1);
+      document.getElementById('vote-btn-2').classList.toggle('picked', myVote === 2);
+      document.getElementById('my-vote-text').textContent = myVote ? `내 선택: ${myVote}번` : '내 선택: 미투표';
+      const arr = Object.values(votesMap || {}).filter(Boolean);
+      const c1 = arr.filter(v => Number(v.choice) === 1).length;
+      const c2 = arr.filter(v => Number(v.choice) === 2).length;
+      const total = c1 + c2;
+      document.getElementById('vote-count-pill').textContent = `총 투표 ${total}명`;
+      document.getElementById('vote-blind-msg').classList.toggle('hidden', revealVotes);
+      document.getElementById('vote-reveal-content').classList.toggle('hidden', !revealVotes);
+      if (revealVotes) {
+        const p1 = total ? Math.round((c1 / total) * 100) : 50;
+        document.getElementById('stat-1').textContent = `1번(팀): ${c1}명 (${p1}%)`;
+        document.getElementById('stat-2').textContent = `2번(개인): ${c2}명 (${100 - p1}%)`;
+        document.getElementById('bar-1').style.width = `${p1}%`;
+        document.getElementById('bar-2').style.width = `${100 - p1}%`;
+        document.getElementById('vote-roster-detail').innerHTML = arr.map(v => `<span class="roster-chip">${v.name}: ${v.choice}번</span>`).join('');
+      }
+    }
+
+    function renderOnlineUI() {
+      const now = Date.now();
+      const count = Object.values(presenceMap || {}).filter(v => v && (!v.lastSeen || now - v.lastSeen < 25000)).length;
+      document.getElementById('online-pill').textContent = `접속 ${count}명`;
+    }
+
+    function initFirebase() {
+      const pill = document.getElementById('sync-pill');
+      if (!FIREBASE_CONFIG.databaseURL) { pill.textContent = 'URL 미설정'; pill.classList.add('warn'); return; }
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        const db = firebase.database();
+        roomRef = db.ref(`rooms/${ROOM}`);
+        db.ref('.info/connected').on('value', snap => {
+          const ok = Boolean(snap.val());
+          pill.textContent = ok ? '실시간 연결됨' : '재연결 중';
+          pill.classList.toggle('ok', ok); pill.classList.toggle('err', !ok);
+          if (ok) {
+            const pRef = roomRef.child(`presence/${deviceId}`);
+            pRef.onDisconnect().remove();
+            pRef.set({ name: lockedName || '익명', lastSeen: firebase.database.ServerValue.TIMESTAMP });
+          }
+        });
+        setInterval(() => roomRef.child(`presence/${deviceId}`).update({ name: lockedName || '익명', lastSeen: Date.now() }).catch(() => {}), 8000);
+        roomRef.child('state').on('value', s => {
+          const st = s.val() || {};
+          if (typeof st.slide === 'number') applySlideUI(st.slide);
+          if (typeof st.reveal === 'boolean') { revealVotes = st.reveal; renderVoteUI(); }
+        }, e => showError('state 권한 오류: ' + e.message));
+        roomRef.child('players').on('value', s => { playersMap = s.val() || {}; renderRosterUI(); }, e => showError('players 권한 오류: ' + e.message));
+        roomRef.child('votes').on('value', s => { votesMap = s.val() || {}; renderVoteUI(); }, e => showError('votes 권한 오류: ' + e.message));
+        roomRef.child('presence').on('value', s => { presenceMap = s.val() || {}; renderOnlineUI(); }, e => showError('presence 권한 오류: ' + e.message));
+      } catch (e) { showError('Firebase 초기화 실패: ' + e.message); }
+    }
+
+    function goToQuizPage() {
+      const names = Object.values(playersMap || {}).filter(Boolean);
+      window.location.href = `quiz.html${names.length ? `?players=${encodeURIComponent(names.join(','))}` : ''}`;
+    }
+
+    renderRosterUI(); updateHostUI(); renderVoteUI(); renderOnlineUI(); initFirebase();
+  </script>
+</body>
+</html>
