@@ -11,10 +11,10 @@
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:220px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
     button.warn{background:#78350f;border-color:var(--warn)} button.danger{background:#7f1d1d;border-color:var(--danger)}
     button:disabled{opacity:.45;cursor:not-allowed}
@@ -23,8 +23,10 @@
     .mut{color:var(--mut);font-size:13px}
     .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .roster-chip{padding:6px 11px;border-radius:999px;background:#0d1428;border:1px solid var(--line);font-size:13px}
-    .hero{text-align:center;padding:12px 6px}
-    .hero h1{margin:0 0 8px;font-size:28px}
+    .hero{text-align:center;padding:16px 8px 20px}
+    .hero h1{margin:0 0 6px;font-size:36px;line-height:1.2}
+    .hero .en{font-size:17px;color:#93c5fd;font-weight:600;margin:0 0 10px}
+    .reg-box{max-width:520px;margin:0 auto 16px;padding:16px;border-radius:12px;background:#0f162d;border:1px solid var(--line)}
     .timer{font-size:32px;font-weight:800;letter-spacing:1px;color:#93c5fd}
     .ok-txt{color:#86efac;font-weight:700} .bad-txt{color:#fca5a5;font-weight:700}
     table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
@@ -50,18 +52,27 @@
       <b>진행자가 전체 초기화했습니다.</b>
       <div style="margin-top:8px"><button class="pri" id="restartBtn">다시 시작</button></div>
     </div>
-    <div id="playerStage"></div>
+    <div id="playerStage">
+      <div class="hero">
+        <h1>지구시스템 융합세미나 3부</h1>
+        <p class="en">Earth System Convergence Seminar — Part 3</p>
+        <p class="mut">화면 연결을 기다리는 중입니다.</p>
+      </div>
+    </div>
   </div>
 
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">진행자 보드 (참가자 조작 잠금)</h3>
-      <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+      <h3 style="margin:0">진행자 보드 (인증 완료 · 참가자 조작 잠금)</h3>
+      <div class="row">
+        <button class="pri" onclick="setPhase('intro_choice')">세미나 시작 → 양자택일 설명</button>
+        <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+      </div>
     </div>
 
     <div class="row" style="margin-bottom:10px">
-      <button data-phase="lobby" onclick="setPhase('lobby')">1. 대기</button>
+      <button data-phase="lobby" onclick="setPhase('lobby')">1. 대기(등록)</button>
       <button id="resetAllBtn" class="danger" onclick="resetAllSeminar()">전체 초기화</button>
       <button data-phase="intro_choice" onclick="setPhase('intro_choice')">2. 양자택일 설명</button>
       <button data-phase="intro_mg1" onclick="setPhase('intro_mg1')">3. MG1 설명</button>
@@ -129,7 +140,7 @@ const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? cry
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
 const PHASE_LABELS = {
-  lobby:'1. 대기', intro_choice:'2. 양자택일 설명', intro_mg1:'3. MG1 설명',
+  lobby:'1. 대기(등록)', intro_choice:'2. 양자택일 설명', intro_mg1:'3. MG1 설명',
   select1:'4. 선택1', team_board:'5. 팀 결성 화면', observe10:'6. 10분 관찰',
   quiz1:'7. 퀴즈', score_mid:'8. 팀별 점수', choice2_1:'9. 선택 2-1',
   choice2_2:'10. 선택 2-2', rank_asc:'11. 오름차순 공개', to_mg2:'12. 미니게임 2'
@@ -174,7 +185,7 @@ function lockHostUI() {
   isHost = true;
   hostSlideMode = false;
   document.getElementById('hostAuthBox').innerHTML =
-    '<span class="badge ok">진행자 모드</span> <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>';
+    '<span class="badge ok">진행자 인증됨</span> <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>';
   applyHostVisibility();
   renderHost();
 }
@@ -248,6 +259,12 @@ window.registerName = async () => {
   await set(ref(db, `rooms/${ROOM}/players/${DEVICE_ID}`), { name:v, at:Date.now() });
   localStorage.setItem('ess_name', v); myName = v;
   renderPlayer();
+};
+
+window.submitQuizAnswer = async (tid, qid) => {
+  if (isHost) return;
+  const val = (document.getElementById('qInput')?.value || '').trim();
+  await set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
 };
 
 window.pickSelect1 = (choice) => {
@@ -357,7 +374,7 @@ function findMyTeam() {
 
 function renderRosterHtml() {
   const list = Object.values(state.players || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
-  return `<div class="q-item"><b>등록된 참가자 목록 (${list.length}명)</b><div class="roster">${
+  return `<div class="q-item"><b>등록된 참가자 목록 (Registered Participants: ${list.length}명)</b><div class="roster">${
     list.length ? list.map((p, i) => `<span class="roster-chip">${i + 1}. ${p.name}</span>`).join('') : '<span class="mut">아직 등록자가 없습니다.</span>'
   }</div></div>`;
 }
@@ -376,18 +393,30 @@ function renderPlayer() {
   const el = document.getElementById('playerStage');
   const p = state.phase;
   if (p === 'lobby') {
-    el.innerHTML = `<div class="hero"><h1>지구시스템과학 융합연구 세미나 3부</h1><p class="mut">이름을 등록하고 대기해 주세요.</p></div>` +
-      (myName ? `<p class="mut" style="text-align:center">등록 완료: <b>${myName}</b> (기기 고정)</p>` :
-      `<div class="row" style="justify-content:center;margin-bottom:12px"><input id="playerNameInput" placeholder="이름 입력" /><button class="pri" onclick="registerName()">등록</button></div>`) +
-      renderRosterHtml();
+    const startControl = isHost
+      ? `<div style="margin-top:14px"><button class="pri" onclick="setPhase('intro_choice')">진행자 시작 → 다음 게임 설명 슬라이드</button></div>`
+      : `<p class="mut" style="margin-top:12px">진행자 인증 및 시작 신호를 기다려 주세요.</p>`;
+    el.innerHTML = `
+      <div class="hero">
+        <h1>지구시스템 융합세미나 3부</h1>
+        <p class="en">Earth System Convergence Seminar — Part 3</p>
+        ${startControl}
+      </div>
+      <div class="reg-box">
+        <b>참가자 등록 (Registration)</b>
+        ${myName
+          ? `<p class="mut" style="margin:8px 0 0">등록 완료: <b>${myName}</b> (기기 고정)</p>`
+          : `<div class="row" style="margin-top:10px"><input id="playerNameInput" placeholder="이름 입력 (Name)" style="flex:1" /><button class="pri" onclick="registerName()">등록 (Register)</button></div>`}
+      </div>
+      ${renderRosterHtml()}`;
     return;
   }
   if (p === 'intro_choice') {
-    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다. 팀 전략과 눈치 싸움으로 승점을 확보하세요.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다. 이어서 Minigame 1 설명으로 넘어갑니다.</p></div>`;
     return;
   }
   if (p === 'intro_mg1') {
-    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p>제시된 그림 속 인원·이름·소품·배치를 10분간 기억한 뒤, 10문항 퀴즈(문항당 1분)를 풀어 주세요.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">Observation &amp; 10-Question Recall</p><p>제시된 그림 속 인원·이름·소품·배치를 기억한 뒤, 10문항 퀴즈(문항당 1분)를 풀어 주세요.</p></div>`;
     return;
   }
   if (p === 'select1') {
@@ -416,13 +445,13 @@ function renderPlayer() {
     el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / 10</b><span id="liveTimer" class="timer">01:00</span></div>
       <div class="q-item" style="margin-top:10px"><h3>${q.q}</h3>
       ${myTeam ? `<div class="row"><input id="qInput" value="${saved}" placeholder="정답 입력" />
-        <button class="pri" onclick="set(ref(db,'rooms/${ROOM}/mg1Answers/${myTeam.id}/${q.id}'),document.getElementById('qInput').value.trim())">제출</button></div>
+        <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button></div>
         ${isCorrect === null ? '' : `<p class="${isCorrect?'ok-txt':'bad-txt'}">${isCorrect?'정답입니다!':'오답입니다.'}</p>`}` : '<p class="mut">팀 배정 대기 중</p>'}</div>`;
     return;
   }
   if (p === 'score_mid') {
     const teams = Object.values(state.teams).sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
-    el.innerHTML = `<h2>팀별 점수 & 상위/하위권</h2>` + teams.map((t, i) =>
+    el.innerHTML = `<h2>팀별 점수 &amp; 상위/하위권</h2>` + teams.map((t, i) =>
       `<div class="q-item"><b>${i+1}. ${t.name}</b> — ${t.totalScore || 0}점 (${t.isWinner ? '상위권' : '하위권'})</div>`).join('');
     return;
   }
