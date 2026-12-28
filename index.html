@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>2026 ESS Seminar — 미니게임 1</title>
+  <title>지구시스템과학 융합연구 세미나 3부</title>
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:980px;margin:0 auto;padding:20px}
+    .wrap{max-width:1020px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
@@ -17,10 +17,14 @@
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
     button.warn{background:#78350f;border-color:var(--warn)} button.danger{background:#7f1d1d;border-color:var(--danger)}
     button:disabled{opacity:.45;cursor:not-allowed}
-    .mem-img{width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
+    .mem-img{width:100%;max-height:480px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
     table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
     .q-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#0f162d}
     .mut{color:var(--mut);font-size:13px}
+    .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .roster-chip{padding:6px 11px;border-radius:999px;background:#0d1428;border:1px solid var(--line);font-size:13px}
+    .slide-hero{text-align:center;padding:18px 8px}
+    .slide-hero h1{margin:0 0 6px;font-size:28px}
   </style>
 </head>
 <body>
@@ -28,7 +32,7 @@
   <div class="top">
     <div class="row">
       <span id="connBadge" class="badge">연결 중...</span>
-      <span id="phaseBadge" class="badge">단계: lobby</span>
+      <span id="phaseBadge" class="badge">단계: 1. 대기</span>
       <span id="roomBadge" class="badge">접속 0명</span>
     </div>
     <div class="row" id="hostAuthBox">
@@ -37,33 +41,48 @@
     </div>
   </div>
 
-  <!-- 참가자 화면 -->
+  <!-- 슬라이드 / 참가자 화면 -->
   <div class="card" id="playerCard">
-    <h3>참가자 화면</h3>
+    <div class="slide-hero">
+      <h1>지구시스템과학 융합연구 세미나 3부</h1>
+      <p class="mut">이름을 등록하고 대기해 주세요. 진행자가 다음 선택으로 넘깁니다.</p>
+    </div>
+
     <div id="resetNotice" class="q-item" style="display:none">
       <b>진행자가 전체 초기화했습니다.</b>
       <div style="margin-top:8px">
         <button class="pri" id="restartBtn">다시 시작</button>
       </div>
     </div>
-    <div id="nameBox" class="row">
+
+    <div id="nameBox" class="row" style="justify-content:center;margin-bottom:10px">
       <input id="playerNameInput" placeholder="이름 입력 (기기당 1회 고정)" />
       <button class="pri" id="saveNameBtn">등록</button>
     </div>
-    <p id="myInfo" class="mut"></p>
+    <p id="myInfo" class="mut" style="text-align:center"></p>
+
+    <div class="q-item">
+      <b>등록된 참가자 목록 (<span id="rosterCount">0</span>명)</b>
+      <div id="rosterList" class="roster"></div>
+    </div>
+
     <div id="playerStage"></div>
   </div>
 
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
-    <h3>진행자 컨트롤 (미니게임 1 · 참가자 조작 잠금됨)</h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">진행자 컨트롤 (참가자 조작 잠금됨)</h3>
+      <button id="toggleSlideViewBtn" onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+    </div>
+
     <div class="row" style="margin-bottom:10px">
-      <button class="pri" onclick="setPhase('lobby')">1. 대기</button>
+      <button class="pri" data-phase="lobby" onclick="setPhase('lobby')">1. 대기</button>
       <button id="resetAllBtn" class="danger" onclick="resetAllSeminar()">전체 초기화</button>
-      <button onclick="setPhase('team_lock')">2. 팀/결과 고정</button>
-      <button onclick="setPhase('observe')">3. 01_memory.png 관찰</button>
-      <button onclick="setPhase('quiz')">4. 10문항 퀴즈</button>
-      <button onclick="setPhase('vote')">5. 헌신/독식/희생</button>
+      <button data-phase="team_lock" onclick="setPhase('team_lock')">2. 선택1 (팀/결과 고정)</button>
+      <button data-phase="observe" onclick="setPhase('observe')">3. 선택2 (관찰)</button>
+      <button data-phase="quiz" onclick="setPhase('quiz')">4. 선택3 (10문항)</button>
+      <button data-phase="vote" onclick="setPhase('vote')">5. 선택4 (헌신/독식/희생)</button>
       <button class="warn" id="rollbackBtn" onclick="rollbackMG1()">롤백 (0/2)</button>
       <button onclick="goQuizPage()">3부 quiz.html 이동</button>
     </div>
@@ -108,6 +127,15 @@ const HOST_CODE = '1234';
 const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
+const PHASE_LABELS = {
+  lobby: '1. 대기',
+  team_lock: '2. 선택1',
+  observe: '3. 선택2',
+  quiz: '4. 선택3',
+  vote: '5. 선택4',
+  quiz_page: '3부 퀴즈'
+};
+
 const MG1_QUESTIONS = [
   { id:'q1', q:'서버실(Server Room) 안 인원 수는?', ans:'2명', aliases:['2','2명'] },
   { id:'q2', q:'위성지구과학 연구실 첫 번째 모니터 앞 인물은?', ans:'선우', aliases:['선우','전우'] },
@@ -128,6 +156,7 @@ const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
 let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0 };
 let isHost = false;
+let hostSlideMode = false;
 let myName = localStorage.getItem('ess_name') || '';
 let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 
@@ -143,11 +172,28 @@ function syncNameUI() {
 }
 syncNameUI();
 
+function applyHostVisibility() {
+  if (!isHost) return;
+  document.getElementById('hostCard').style.display = hostSlideMode ? 'none' : 'block';
+  document.getElementById('playerCard').style.display = hostSlideMode ? 'block' : 'none';
+  if (hostSlideMode) {
+    document.getElementById('nameBox').style.display = 'none';
+    document.getElementById('myInfo').textContent = '진행자 슬라이드 미리보기 모드 (조작 잠금)';
+    renderPlayer();
+  }
+}
+
+window.toggleHostSlideView = () => {
+  hostSlideMode = !hostSlideMode;
+  applyHostVisibility();
+};
+
 function lockHostUI() {
   isHost = true;
-  document.getElementById('hostCard').style.display = 'block';
-  document.getElementById('playerCard').style.display = 'none';
-  document.getElementById('hostAuthBox').innerHTML = '<span class="badge ok">진행자 모드</span>';
+  hostSlideMode = false;
+  document.getElementById('hostAuthBox').innerHTML =
+    '<span class="badge ok">진행자 모드</span> <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>';
+  applyHostVisibility();
   renderHost();
 }
 
@@ -213,16 +259,26 @@ onValue(roomRef, (snap) => {
   const onlineCount = Object.keys(state.presence).length;
   document.getElementById('connBadge').textContent = '실시간 연결됨';
   document.getElementById('connBadge').className = 'badge ok';
-  document.getElementById('phaseBadge').textContent = `단계: ${state.phase}`;
+  document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
   document.getElementById('roomBadge').textContent = `접속 ${onlineCount}명 · ${ROOM}`;
+
+  renderRoster();
 
   if (state.phase === 'quiz_page' && !isHost) {
     location.href = './quiz.html';
     return;
   }
-  if (!isHost) renderPlayer();
+  if (!isHost || hostSlideMode) renderPlayer();
   if (isHost) renderHost();
 });
+
+function renderRoster() {
+  const list = Object.values(state.players || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+  document.getElementById('rosterCount').textContent = String(list.length);
+  document.getElementById('rosterList').innerHTML = list.length
+    ? list.map((p, idx) => `<span class="roster-chip">${idx + 1}. ${p.name}</span>`).join('')
+    : '<span class="mut">아직 등록된 참가자가 없습니다.</span>';
+}
 
 window.setPhase = (phase) => update(roomRef, { phase });
 window.goQuizPage = async () => {
@@ -264,13 +320,18 @@ window.addTeam = async () => {
   document.getElementById('teamLeaderInput').value = '';
 };
 
+const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
 window.gradeAndPreview = async () => {
   const updates = {};
   const scores = [];
   for (const [tid] of Object.entries(state.teams)) {
     const ansMap = state.answers[tid] || {};
     let correct = 0;
-    for (const q of MG1_QUESTIONS) if (ansMap[q.id] === q.ans) correct++;
+    for (const q of MG1_QUESTIONS) {
+      const accepted = [q.ans, ...(q.aliases || [])].map(normAns);
+      if (accepted.includes(normAns(ansMap[q.id]))) correct++;
+    }
     updates[`teams/${tid}/mg1Correct`] = correct;
     scores.push({ tid, correct });
   }
@@ -333,7 +394,7 @@ function renderPlayer() {
     return;
   }
   if (state.phase === 'observe') {
-    el.innerHTML = `<p><b>10분 관찰 타임:</b> 그림 속 인원·이름·소품을 기억하세요.</p><img class="mem-img" src="./01_memory.png" alt="01_memory" />`;
+    el.innerHTML = `<p><b>관찰 타임:</b> 그림 속 인원·이름·소품을 기억하세요.</p><img class="mem-img" src="./01_memory.png" alt="01_memory" />`;
     return;
   }
   if (state.phase === 'quiz') {
@@ -343,7 +404,9 @@ function renderPlayer() {
       <div class="q-item">
         <div><b>Q${i+1}.</b> ${q.q}</div>
         <div class="row" style="margin-top:6px">
-          ${q.opts.map(o => `<button class="${saved[q.id]===o?'pri':''}" onclick="submitAns('${myTeam.id}','${q.id}','${o}')">${o}</button>`).join('')}
+          <input id="ans_${q.id}" value="${saved[q.id] || ''}" placeholder="단답형 정답 입력" />
+          <button class="pri" onclick="submitAns('${myTeam.id}','${q.id}',document.getElementById('ans_${q.id}').value)">저장</button>
+          ${saved[q.id] ? `<span class="mut">저장됨: ${saved[q.id]}</span>` : ''}
         </div>
       </div>`).join('');
     return;
@@ -368,11 +431,14 @@ function renderPlayer() {
   el.innerHTML = `<p class="mut">진행자 안내를 기다려 주세요.</p>`;
 }
 
-window.submitAns = (tid, qid, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val); };
+window.submitAns = (tid, qid, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), String(val || '').trim()); };
 window.castVote = (tid, did, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/${did}`), val); };
 window.setSacrifice = (tid) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/sacrifice`), true); };
 
 function renderHost() {
+  document.querySelectorAll('[data-phase]').forEach(btn => {
+    btn.classList.toggle('pri', btn.dataset.phase === state.phase);
+  });
   document.getElementById('resetAllBtn').disabled = state.phase !== 'lobby';
   document.getElementById('rollbackBtn').textContent = `롤백 (${state.mg1History.length}/2)`;
   document.getElementById('rollbackBtn').disabled = state.mg1History.length === 0;
