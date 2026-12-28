@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>지구시스템 융합세미나 3부 — Game 2</title>
+  <style>
+    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
+    .wrap{max-width:1140px;margin:0 auto;padding:20px}
+    .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
+    .badge.ok{border-color:var(--ok);color:#86efac}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:260px;position:relative}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+    input.mini{width:76px;padding:6px 8px}
+    button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
+    button.warn{background:#78350f;border-color:#f59e0b} button.danger{background:#7f1d1d;border-color:#dc2626}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .mem-img{width:100%;max-height:480px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
+    .q-item{padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#0f162d}
+    .mut{color:var(--mut);font-size:13px}
+    .hero{text-align:center;padding:16px 8px 20px}
+    .hero h1{margin:0 0 6px;font-size:36px;line-height:1.15}
+    .hero .en{font-size:16px;color:#93c5fd;font-weight:600;margin:0 0 12px}
+    .ok-txt{color:#86efac;font-weight:700}
+    .slide-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    .slide-nav-right{display:flex;gap:8px;margin-left:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+    .rank-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .rank-score{font-size:18px;font-weight:800;color:#93c5fd}
+    .chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#0d1428;border:1px solid var(--line);font-size:13px;margin:2px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="row">
+      <span id="connBadge" class="badge">연결 중...</span>
+      <span id="phaseBadge" class="badge">단계: 1. 대기(연동 확인)</span>
+      <span id="roomBadge" class="badge">접속 0명</span>
+    </div>
+    <div class="row" id="hostAuthBox">
+      <input id="hostCodeInput" type="password" placeholder="진행자 코드" style="width:120px" />
+      <button id="hostAuthBtn">진행자 인증</button>
+    </div>
+  </div>
+
+  <!-- 참가자 / 슬라이드 화면 -->
+  <div class="card" id="playerCard">
+    <div id="playerStage"></div>
+    <div id="slideNavBar" class="slide-nav" style="display:none">
+      <button id="prevSlideBtn" onclick="stepSlide(-1)">← 이전</button>
+      <span id="slidePosLabel" class="mut"></span>
+      <div class="slide-nav-right">
+        <button id="nextSlideBtn" class="pri" onclick="stepSlide(1)">다음 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 진행자 보드 -->
+  <div class="card" id="hostCard" style="display:none">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">진행자 보드 — Game 2 (4팀 대결)</h3>
+      <div class="row">
+        <button class="warn" onclick="setPhase('g2_lobby')">대기로 복귀</button>
+        <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <button data-phase="g2_lobby" onclick="setPhase('g2_lobby')">1. 대기(점수 연동)</button>
+      <button data-phase="choice3" onclick="setPhase('choice3')">2. 선택 3 (바다/산)</button>
+      <button data-phase="choice3_1" onclick="setPhase('choice3_1')">3. 선택 3-1 (세부 팀)</button>
+      <button data-phase="g2_teams" onclick="setPhase('g2_teams')">4. 4팀 공개</button>
+      <button data-phase="g2_s1" onclick="setPhase('g2_s1')">5. 영화 장면 1</button>
+      <button data-phase="g2_s2" onclick="setPhase('g2_s2')">6. 영화 장면 2</button>
+      <button data-phase="g2_s3" onclick="setPhase('g2_s3')">7. 잰말 놀이</button>
+      <button data-phase="g2_s4" onclick="setPhase('g2_s4')">8. 노래 맞추기 1</button>
+      <button data-phase="g2_s5" onclick="setPhase('g2_s5')">9. 노래 맞추기 2</button>
+      <button data-phase="g2_tally" onclick="setPhase('g2_tally')">10. 점수 집계 중</button>
+      <button data-phase="g2_rank" onclick="setPhase('g2_rank')">11. 누적 순위 공개</button>
+      <button data-phase="to_mg3" onclick="setPhase('to_mg3')">12. Game 3 이동</button>
+    </div>
+
+    <div class="q-item">
+      <b>선택 3 / 3-1 현황</b>
+      <div id="c3Progress" class="mut" style="margin-top:6px"></div>
+    </div>
+
+    <div class="q-item">
+      <b>4팀 수동 점수 입력 &amp; 차등 배분</b>
+      <div class="row" style="margin:8px 0">
+        <span class="mut">차등 점수 설정:</span>
+        <label>1등 <input id="rw1" class="mini" type="number" value="5" /></label>
+        <label>2등 <input id="rw2" class="mini" type="number" value="3" /></label>
+        <label>3등 <input id="rw3" class="mini" type="number" value="1" /></label>
+        <label>4등 <input id="rw4" class="mini" type="number" value="0" /></label>
+        <button class="pri" onclick="applyG2Rewards()">4팀 차등 점수 배분 확정</button>
+      </div>
+      <table>
+        <thead><tr><th>팀명</th><th>구분</th><th>인원</th><th>정답 개수(수동)</th><th>예상 배분</th></tr></thead>
+        <tbody id="g2TeamScoreBody"></tbody>
+      </table>
+    </div>
+
+    <div class="q-item">
+      <b>개인 누적 점수 (Part 1 + Game 2)</b>
+      <table style="margin-top:8px">
+        <thead><tr><th>순위</th><th>이름</th><th>Game 2 팀</th><th>Part 1</th><th>Game 2</th><th>누적 총점</th></tr></thead>
+        <tbody id="g2IndivBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, update, onValue, get, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBxgyiW8i25lZ-kAnnAUi9_eYpTQ4H6SXg',
+  databaseURL: 'https://ess-seminar-2026-default-rtdb.firebaseio.com',
+  projectId: 'ess-seminar-2026'
+};
+const ROOM = 'ess2026';
+const HOST_CODE = '1234';
+const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+localStorage.setItem('ess_dev_id', DEVICE_ID);
+
+const TEAM_DEFS = [
+  { key:'mackerel', name:'고등어팀', group:'바다 (A)' },
+  { key:'hairtail', name:'갈치팀', group:'바다 (A)' },
+  { key:'pine', name:'송이버섯팀', group:'산 (B)' },
+  { key:'shiitake', name:'표고버섯팀', group:'산 (B)' }
+];
+
+const SLIDE_META = {
+  g2_s1: { title:'1. 영화 장면 맞추기 (예시 1)', img:'./g2_s1.png' },
+  g2_s2: { title:'2. 영화 장면 맞추기 (예시 2)', img:'./g2_s2.png' },
+  g2_s3: { title:'3. 잰말 놀이', img:'./g2_s3.png' },
+  g2_s4: { title:'4. 노래 맞추기 (1)', img:'./g2_s4.png' },
+  g2_s5: { title:'5. 노래 맞추기 (2)', img:'./g2_s5.png' }
+};
+
+const SLIDE_ORDER = [
+  'g2_lobby', 'choice3', 'choice3_1', 'g2_teams',
+  'g2_s1', 'g2_s2', 'g2_s3', 'g2_s4', 'g2_s5',
+  'g2_tally', 'g2_rank', 'to_mg3'
+];
+
+const PHASE_LABELS = {
+  g2_lobby:'1. 대기(연동 확인)', choice3:'2. 선택 3 (바다/산)', choice3_1:'3. 선택 3-1 (세부 팀)',
+  g2_teams:'4. 4팀 공개', g2_s1:'5. 영화 장면 1', g2_s2:'6. 영화 장면 2',
+  g2_s3:'7. 잰말 놀이', g2_s4:'8. 노래 맞추기 1', g2_s5:'9. 노래 맞추기 2',
+  g2_tally:'10. 점수 집계 중', g2_rank:'11. 누적 순위 공개', to_mg3:'12. Game 3 이동'
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getDatabase(app);
+const roomRef = ref(db, `rooms/${ROOM}`);
+const g2Ref = ref(db, `rooms/${ROOM}/game2`);
+const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
+
+let state = {
+  phase:'g2_lobby',
+  individualScores:{},
+  players:{},
+  presence:{},
+  c3:{},
+  c31:{},
+  correctCounts:{ mackerel:0, hairtail:0, pine:0, shiitake:0 },
+  rewards:{ mackerel:0, hairtail:0, pine:0, shiitake:0 }
+};
+let isHost = false;
+let hostSlideMode = true;
+let myName = localStorage.getItem('ess_name') || '';
+const pKey = (name) => encodeURIComponent(String(name || '').trim());
+
+function applyHostVisibility() {
+  if (!isHost) return;
+  document.getElementById('hostCard').style.display = hostSlideMode ? 'none' : 'block';
+  document.getElementById('playerCard').style.display = hostSlideMode ? 'block' : 'none';
+  renderPlayer();
+}
+window.toggleHostSlideView = () => { hostSlideMode = !hostSlideMode; applyHostVisibility(); };
+
+document.getElementById('hostAuthBtn').onclick = () => {
+  if (document.getElementById('hostCodeInput').value !== HOST_CODE) return alert('코드가 일치하지 않습니다.');
+  isHost = true;
+  hostSlideMode = true;
+  document.getElementById('hostAuthBox').innerHTML =
+    '<span class="badge ok">진행자 인증됨</span> <button onclick="toggleHostSlideView()">진행자 보드</button>';
+  applyHostVisibility();
+  renderHost();
+};
+
+onValue(ref(db, '.info/connected'), async (snap) => {
+  if (snap.val() === true) {
+    await onDisconnect(presenceRef).remove();
+    await set(presenceRef, { online:true, isHost, at:Date.now() });
+  }
+});
+
+onValue(roomRef, (snap) => {
+  const d = snap.val() || {};
+  const g2 = d.game2 || {};
+
+  if (!myName && !isHost && d.players?.[DEVICE_ID]?.name) {
+    myName = String(d.players[DEVICE_ID].name).trim();
+    localStorage.setItem('ess_name', myName);
+  }
+
+  state = {
+    phase: g2.phase || 'g2_lobby',
+    individualScores: d.individualScores || {},
+    players: d.players || {},
+    presence: d.presence || {},
+    c3: g2.choice3 || {},
+    c31: g2.choice31 || {},
+    correctCounts: g2.correctCounts || { mackerel:0, hairtail:0, pine:0, shiitake:0 },
+    rewards: g2.rewards || { mackerel:0, hairtail:0, pine:0, shiitake:0 }
+  };
+  document.getElementById('connBadge').textContent = '실시간 연결됨';
+  document.getElementById('connBadge').className = 'badge ok';
+  document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
+  document.getElementById('roomBadge').textContent = `접속 ${Object.keys(state.presence).length}명 · ${ROOM}`;
+  renderPlayer();
+  if (isHost) renderHost();
+});
+
+window.setPhase = (phase) => update(g2Ref, { phase });
+window.stepSlide = (delta) => {
+  if (!isHost) return;
+  const idx = Math.max(0, SLIDE_ORDER.indexOf(state.phase));
+  const next = SLIDE_ORDER[Math.min(SLIDE_ORDER.length - 1, Math.max(0, idx + delta))];
+  setPhase(next);
+};
+
+window.pickChoice3 = async (choice) => {
+  if (isHost || !myName) return;
+  await set(ref(db, `rooms/${ROOM}/game2/choice3/${pKey(myName)}`), { name:myName, choice, at:Date.now() });
+  await set(ref(db, `rooms/${ROOM}/game2/choice31/${pKey(myName)}`), null);
+};
+
+window.pickChoice31 = async (teamKey) => {
+  if (isHost || !myName) return;
+  await set(ref(db, `rooms/${ROOM}/game2/choice31/${pKey(myName)}`), { name:myName, teamKey, at:Date.now() });
+};
+
+window.saveCorrectCount = async (teamKey, val) => {
+  const num = Number(val || 0);
+  await set(ref(db, `rooms/${ROOM}/game2/correctCounts/${teamKey}`), num);
+};
+
+function computeRewardsPreview() {
+  const rws = [
+    Number(document.getElementById('rw1')?.value ?? 5),
+    Number(document.getElementById('rw2')?.value ?? 3),
+    Number(document.getElementById('rw3')?.value ?? 1),
+    Number(document.getElementById('rw4')?.value ?? 0)
+  ];
+  const sorted = [...TEAM_DEFS].sort((a, b) => Number(state.correctCounts[b.key] || 0) - Number(state.correctCounts[a.key] || 0));
+  const out = {};
+  sorted.forEach((t, i) => {
+    if (i > 0 && Number(state.correctCounts[t.key] || 0) === Number(state.correctCounts[sorted[i-1].key] || 0)) {
+      out[t.key] = out[sorted[i-1].key];
+    } else {
+      out[t.key] = rws[i] ?? 0;
+    }
+  });
+  return out;
+}
+
+window.applyG2Rewards = async () => {
+  const rewards = computeRewardsPreview();
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
+  const c31 = d.game2?.choice31 || {};
+  const teamNameByKey = Object.fromEntries(TEAM_DEFS.map(t => [t.key, t.name]));
+
+  for (const [k, entry] of Object.entries(c31)) {
+    const tKey = entry.teamKey;
+    const g2Pts = Number(rewards[tKey] || 0);
+    if (!indiv[k]) {
+      indiv[k] = { name: entry.name || decodeURIComponent(k), teamName: '미배정', shared:0, delta21:0, delta22:0, delta23:0, adj:0, total:0 };
+    }
+    const basePart1 = indiv[k].part1Score !== undefined ? Number(indiv[k].part1Score) : Number(indiv[k].total || 0);
+    indiv[k].part1Score = basePart1;
+    indiv[k].mg2Score = g2Pts;
+    indiv[k].g2Team = teamNameByKey[tKey] || '';
+    indiv[k].total = Number((basePart1 + g2Pts).toFixed(1));
+  }
+
+  await update(roomRef, { individualScores: indiv });
+  await update(g2Ref, { rewards, phase: 'g2_rank' });
+  alert('4팀 차등 점수가 개인 누적 점수에 반영되었습니다!');
+};
+
+function getTeamsMap() {
+  const map = Object.fromEntries(TEAM_DEFS.map(t => [t.key, []]));
+  Object.values(state.c31 || {}).forEach(e => {
+    if (e.teamKey && map[e.teamKey]) map[e.teamKey].push(e.name);
+  });
+  return map;
+}
+
+function getIndivRows() {
+  const indiv = state.individualScores || {};
+  const teamNameByKey = Object.fromEntries(TEAM_DEFS.map(t => [t.key, t.name]));
+  return Object.entries(indiv).map(([k, e]) => {
+    const part1 = e.part1Score !== undefined ? Number(e.part1Score) : Number(e.total || 0);
+    const g2 = Number(e.mg2Score || 0);
+    const g2Team = e.g2Team || teamNameByKey[state.c31?.[k]?.teamKey] || '미배정';
+    return { name: e.name || decodeURIComponent(k), g2Team, part1, g2, total: Number((part1 + g2).toFixed(1)) };
+  }).sort((a, b) => b.total - a.total);
+}
+
+function renderSlideNav() {
+  const nav = document.getElementById('slideNavBar');
+  const show = isHost && hostSlideMode;
+  nav.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  const idx = Math.max(0, SLIDE_ORDER.indexOf(state.phase));
+  document.getElementById('slidePosLabel').textContent = `${idx + 1} / ${SLIDE_ORDER.length} · ${PHASE_LABELS[state.phase] || state.phase}`;
+  document.getElementById('prevSlideBtn').disabled = idx === 0;
+  document.getElementById('nextSlideBtn').disabled = idx === SLIDE_ORDER.length - 1;
+}
+
+function renderPlayer() {
+  const el = document.getElementById('playerStage');
+  const p = state.phase;
+  const totalPlayers = Object.keys(state.players || {}).length || Object.keys(state.individualScores || {}).length;
+  const c3Count = Object.keys(state.c3 || {}).length;
+  const c31Count = Object.keys(state.c31 || {}).length;
+
+  if (p === 'g2_lobby') {
+    const myEntry = myName ? state.individualScores[pKey(myName)] : null;
+    const p1 = myEntry ? (myEntry.part1Score !== undefined ? myEntry.part1Score : myEntry.total) : null;
+    el.innerHTML = `<div class="hero">
+      <h1>Game 2 — 4팀 대결</h1>
+      <p class="en">Part 1 개인 점수 자동 연동 완료</p>
+      ${myName
+        ? `<p class="ok-txt">${myName}님 연동 완료 (Part 1 점수: <b>${p1 ?? 0}점</b>)</p>`
+        : `<p class="mut">이전 기기 등록 정보 동기화 중…</p>`}
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'choice3') {
+    const mine = myName ? state.c3?.[pKey(myName)]?.choice : '';
+    const canVote = !isHost && Boolean(myName);
+    el.innerHTML = `<div class="hero">
+      <h1>선택 3</h1>
+      <p class="mut">참여 현황: <b>${c3Count} / ${totalPlayers}명</b></p>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="${mine==='sea'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('sea')">A. 나는 바다가 좋다</button>
+        <button class="${mine==='mountain'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('mountain')">B. 나는 산이 좋다</button>
+      </div>
+      ${mine ? `<p class="ok-txt" style="margin-top:12px">선택 완료: ${mine==='sea'?'A. 바다':'B. 산'}</p>` : ''}
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'choice3_1') {
+    const myC3 = myName ? state.c3?.[pKey(myName)]?.choice : '';
+    const myC31 = myName ? state.c31?.[pKey(myName)]?.teamKey : '';
+    const canVote = !isHost && Boolean(myName) && Boolean(myC3);
+    const btns = myC3 === 'sea'
+      ? `<button class="${myC31==='mackerel'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('mackerel')">고등어가 좋다</button>
+         <button class="${myC31==='hairtail'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('hairtail')">갈치가 좋다</button>`
+      : myC3 === 'mountain'
+      ? `<button class="${myC31==='pine'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('pine')">송이버섯이 좋다</button>
+         <button class="${myC31==='shiitake'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('shiitake')">표고버섯이 좋다</button>`
+      : `<p class="mut">진행 화면(선택 3 미완료 시 선택 불가)</p>`;
+    el.innerHTML = `<div class="hero">
+      <h1>선택 3-1 (${myC3==='sea'?'바다 팀 분기':myC3==='mountain'?'산 팀 분기':'세부 팀 선택'})</h1>
+      <p class="mut">참여 현황: <b>${c31Count} / ${totalPlayers}명</b></p>
+      <div class="row" style="justify-content:center;margin-top:16px">${btns}</div>
+      ${myC31 ? `<p class="ok-txt" style="margin-top:12px">배정 완료: <b>${TEAM_DEFS.find(t=>t.key===myC31)?.name || ''}</b></p>` : ''}
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_teams') {
+    const tMap = getTeamsMap();
+    el.innerHTML = `<h2>Game 2 · 4팀 공개</h2><div class="grid2">${
+      TEAM_DEFS.map(t => `<div class="q-item"><b>${t.name}</b> <span class="mut">(${t.group} · ${tMap[t.key].length}명)</span>
+        <div style="margin-top:8px">${tMap[t.key].map(n => `<span class="chip">${n}</span>`).join('') || '<span class="mut">인원 없음</span>'}</div></div>`).join('')
+    }</div>`;
+    renderSlideNav(); return;
+  }
+
+  if (SLIDE_META[p]) {
+    const s = SLIDE_META[p];
+    el.innerHTML = `<div class="hero"><h2 style="margin:0 0 12px">${s.title}</h2>
+      <img class="mem-img" src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+      <p class="mut" style="display:none;padding:40px 0;border:1px dashed var(--line);border-radius:10px">이미지 파일 준비 중 (<code>${s.img}</code>)</p>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_tally') {
+    el.innerHTML = `<div class="hero"><h1>점수 집계 중...</h1><p class="en">Tallying Team Scores</p><p class="mut">진행자가 4팀 정답 개수를 집계하고 있습니다.</p></div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_rank') {
+    const rows = getIndivRows();
+    el.innerHTML = `<h2>Part 1 + Game 2 누적 개인 순위</h2>` + (rows.length
+      ? rows.map((r, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${r.name}</b> <span class="mut">(${r.g2Team})</span>
+          <div class="mut">Part 1: ${r.part1}점 · Game 2: +${r.g2}점</div></div><div class="rank-score">${r.total}점</div></div>`).join('')
+      : '<p class="mut">아직 연동된 점수가 없습니다.</p>');
+    renderSlideNav(); return;
+  }
+
+  if (p === 'to_mg3') {
+    el.innerHTML = `<div class="hero"><h1>Game 2 종료 · Game 3으로 이동합니다</h1><button class="pri" onclick="location.href='./quiz.html'">Game 3 (quiz.html) 열기</button></div>`;
+    renderSlideNav(); return;
+  }
+}
+
+function renderHost() {
+  document.querySelectorAll('[data-phase]').forEach(b => b.classList.toggle('pri', b.dataset.phase === state.phase));
+  const totalPlayers = Object.keys(state.players || {}).length || Object.keys(state.individualScores || {}).length;
+  document.getElementById('c3Progress').textContent =
+    `선택 3: ${Object.keys(state.c3 || {}).length} / ${totalPlayers}명 · 선택 3-1: ${Object.keys(state.c31 || {}).length} / ${totalPlayers}명`;
+
+  const tMap = getTeamsMap();
+  const preview = computeRewardsPreview();
+  document.getElementById('g2TeamScoreBody').innerHTML = TEAM_DEFS.map(t => `<tr>
+    <td><b>${t.name}</b></td><td>${t.group}</td><td>${tMap[t.key].length}명</td>
+    <td><input class="mini" type="number" min="0" value="${state.correctCounts[t.key] ?? 0}" onchange="saveCorrectCount('${t.key}', this.value)" /></td>
+    <td><b>+${preview[t.key] ?? 0}점</b></td>
+  </tr>`).join('');
+
+  const rows = getIndivRows();
+  document.getElementById('g2IndivBody').innerHTML = rows.length
+    ? rows.map((r, i) => `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.g2Team}</td><td>${r.part1}</td><td>+${r.g2}</td><td><b>${r.total}</b></td></tr>`).join('')
+    : `<tr><td colspan="6" class="mut">연동된 참가자가 없습니다.</td></tr>`;
+}
+
+renderPlayer();
+</script>
+</body>
+</html>
