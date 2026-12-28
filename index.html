@@ -5,26 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>지구시스템과학 융합연구 세미나 3부</title>
   <style>
-    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; --danger:#dc2626; }
+    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1020px;margin:0 auto;padding:20px}
+    .wrap{max-width:1060px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
     button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
     button.warn{background:#78350f;border-color:var(--warn)} button.danger{background:#7f1d1d;border-color:var(--danger)}
     button:disabled{opacity:.45;cursor:not-allowed}
-    .mem-img{width:100%;max-height:480px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
-    table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
-    .q-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#0f162d}
+    .mem-img{width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
+    .q-item{padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#0f162d}
     .mut{color:var(--mut);font-size:13px}
     .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .roster-chip{padding:6px 11px;border-radius:999px;background:#0d1428;border:1px solid var(--line);font-size:13px}
-    .slide-hero{text-align:center;padding:18px 8px}
-    .slide-hero h1{margin:0 0 6px;font-size:28px}
+    .hero{text-align:center;padding:12px 6px}
+    .hero h1{margin:0 0 8px;font-size:28px}
+    .timer{font-size:32px;font-weight:800;letter-spacing:1px;color:#93c5fd}
+    .ok-txt{color:#86efac;font-weight:700} .bad-txt{color:#fca5a5;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
   </style>
 </head>
 <body>
@@ -41,72 +44,70 @@
     </div>
   </div>
 
-  <!-- 슬라이드 / 참가자 화면 -->
+  <!-- 참가자 / 슬라이드 화면 -->
   <div class="card" id="playerCard">
-    <div class="slide-hero">
-      <h1>지구시스템과학 융합연구 세미나 3부</h1>
-      <p class="mut">이름을 등록하고 대기해 주세요. 진행자가 다음 선택으로 넘깁니다.</p>
-    </div>
-
     <div id="resetNotice" class="q-item" style="display:none">
       <b>진행자가 전체 초기화했습니다.</b>
-      <div style="margin-top:8px">
-        <button class="pri" id="restartBtn">다시 시작</button>
-      </div>
+      <div style="margin-top:8px"><button class="pri" id="restartBtn">다시 시작</button></div>
     </div>
-
-    <div id="nameBox" class="row" style="justify-content:center;margin-bottom:10px">
-      <input id="playerNameInput" placeholder="이름 입력 (기기당 1회 고정)" />
-      <button class="pri" id="saveNameBtn">등록</button>
-    </div>
-    <p id="myInfo" class="mut" style="text-align:center"></p>
-
-    <div class="q-item">
-      <b>등록된 참가자 목록 (<span id="rosterCount">0</span>명)</b>
-      <div id="rosterList" class="roster"></div>
-    </div>
-
     <div id="playerStage"></div>
   </div>
 
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">진행자 컨트롤 (참가자 조작 잠금됨)</h3>
-      <button id="toggleSlideViewBtn" onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+      <h3 style="margin:0">진행자 보드 (참가자 조작 잠금)</h3>
+      <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
     </div>
 
     <div class="row" style="margin-bottom:10px">
-      <button class="pri" data-phase="lobby" onclick="setPhase('lobby')">1. 대기</button>
+      <button data-phase="lobby" onclick="setPhase('lobby')">1. 대기</button>
       <button id="resetAllBtn" class="danger" onclick="resetAllSeminar()">전체 초기화</button>
-      <button data-phase="team_lock" onclick="setPhase('team_lock')">2. 선택1 (팀/결과 고정)</button>
-      <button data-phase="observe" onclick="setPhase('observe')">3. 선택2 (관찰)</button>
-      <button data-phase="quiz" onclick="setPhase('quiz')">4. 선택3 (10문항)</button>
-      <button data-phase="vote" onclick="setPhase('vote')">5. 선택4 (헌신/독식/희생)</button>
+      <button data-phase="intro_choice" onclick="setPhase('intro_choice')">2. 양자택일 설명</button>
+      <button data-phase="intro_mg1" onclick="setPhase('intro_mg1')">3. MG1 설명</button>
+      <button data-phase="select1" onclick="setPhase('select1')">4. 선택1 (개인/팀)</button>
+      <button data-phase="team_board" onclick="setPhase('team_board')">5. 팀 결성 화면</button>
+      <button data-phase="observe10" onclick="startObserve10()">6. 10분 타이머 시작</button>
+      <button data-phase="quiz1" onclick="startQuizQuestion(0)">7. 퀴즈 시작</button>
+      <button data-phase="score_mid" onclick="setPhase('score_mid')">8. 팀별 점수/상하위</button>
+      <button data-phase="choice2_1" onclick="setPhase('choice2_1')">9. 선택 2-1</button>
+      <button data-phase="choice2_2" onclick="setPhase('choice2_2')">10. 선택 2-2</button>
+      <button data-phase="rank_asc" onclick="setPhase('rank_asc')">11. 오름차순 공개</button>
+      <button data-phase="to_mg2" onclick="setPhase('to_mg2')">12. 미니게임 2 전환</button>
       <button class="warn" id="rollbackBtn" onclick="rollbackMG1()">롤백 (0/2)</button>
-      <button onclick="goQuizPage()">3부 quiz.html 이동</button>
     </div>
 
-    <div class="row" style="margin-bottom:12px">
-      <input id="teamNameInput" placeholder="팀명 (예: 1팀)" style="width:130px" />
-      <select id="teamModeSelect">
-        <option value="trio">3인팀</option>
-        <option value="solo">1인팀</option>
-      </select>
-      <input id="teamMembersInput" placeholder="멤버 쉼표구분 (예: A,B,C)" style="width:220px" />
-      <input id="teamLeaderInput" placeholder="팀장 이름" style="width:120px" />
-      <button class="pri" onclick="addTeam()">팀 추가</button>
-      <button class="pri" onclick="gradeAndPreview()">자동 채점 & 승자 판별</button>
-      <button class="warn" onclick="applyScores()">7점/희생 점수 확정</button>
+    <div class="q-item">
+      <b>퀴즈 문항 제어 (1문제당 1분)</b>
+      <div class="row" id="qNavButtons" style="margin-top:8px"></div>
+    </div>
+
+    <div class="q-item">
+      <b>참가자 중복 방지 팀 편성 (3인팀 / 1인팀)</b>
+      <div class="row" style="margin-top:8px">
+        <input id="teamNameInput" placeholder="팀명 (예: 1팀)" style="width:120px" />
+        <select id="teamModeSelect">
+          <option value="trio">3인팀</option>
+          <option value="solo">1인팀</option>
+        </select>
+        <select id="leaderSelect"></select>
+        <select id="m2Select"></select>
+        <select id="m3Select"></select>
+        <button class="pri" onclick="addTeamUnique()">팀 등록</button>
+      </div>
+      <div id="assignedHint" class="mut" style="margin-top:6px"></div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <button class="pri" onclick="gradeAllQuiz()">10문항 자동 채점 & 상·하위 판별</button>
+      <button class="warn" onclick="applyChoice2('2-1')">선택 2-1 배분 반영</button>
+      <button class="warn" onclick="applyChoice2('2-2')">선택 2-2 배분 반영</button>
     </div>
 
     <div id="tieBox" class="q-item" style="display:none"></div>
     <table>
       <thead>
-        <tr>
-          <th>승자 체크</th><th>팀</th><th>유형</th><th>팀장</th><th>멤버</th>
-          <th>정답수</th><th>기본점수</th><th>총점</th><th>상태</th>
-        </tr>
+        <tr><th>상위 체크</th><th>팀</th><th>유형</th><th>팀장</th><th>멤버</th><th>정답수</th><th>보정/배분</th><th>총점</th></tr>
       </thead>
       <tbody id="teamTableBody"></tbody>
     </table>
@@ -128,12 +129,10 @@ const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? cry
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
 const PHASE_LABELS = {
-  lobby: '1. 대기',
-  team_lock: '2. 선택1',
-  observe: '3. 선택2',
-  quiz: '4. 선택3',
-  vote: '5. 선택4',
-  quiz_page: '3부 퀴즈'
+  lobby:'1. 대기', intro_choice:'2. 양자택일 설명', intro_mg1:'3. MG1 설명',
+  select1:'4. 선택1', team_board:'5. 팀 결성 화면', observe10:'6. 10분 관찰',
+  quiz1:'7. 퀴즈', score_mid:'8. 팀별 점수', choice2_1:'9. 선택 2-1',
+  choice2_2:'10. 선택 2-2', rank_asc:'11. 오름차순 공개', to_mg2:'12. 미니게임 2'
 };
 
 const MG1_QUESTIONS = [
@@ -142,11 +141,11 @@ const MG1_QUESTIONS = [
   { id:'q3', q:'세미나실 화면 옆에서 설명 중인 인물은?', ans:'Dr. Park', aliases:['dr. park','dr park','박','파크'] },
   { id:'q4', q:'위성 연구실 화이트보드 옆 클립보드 인물은?', ans:'Chloe', aliases:['chloe','클로이'] },
   { id:'q5', q:'지구생태학 연구실 흰 가운 착석 인원은?', ans:'2명', aliases:['2','2명'] },
-  { id:'q6', q:'“지수”가 등장하는 두 방 조합은?', ans:'세미나실·지구생태 실험실', aliases:['세미나실 지구생태 실험실','세미나실, 지구생태 실험실','세미나실·실험실'] },
+  { id:'q6', q:'“지수”가 등장하는 두 방 조합은?', ans:'세미나실·지구생태 실험실', aliases:['세미나실 지구생태 실험실','세미나실, 지구생태 실험실'] },
   { id:'q7', q:'지구생태 실험실 바닥 분리수거/쓰레기통 총 개수는?', ans:'4개', aliases:['4','4개'] },
   { id:'q8', q:'세미나실 커피머신 옆 인물은?', ans:'Alex', aliases:['alex','알렉스'] },
   { id:'q9', q:'지구생태 실험실 전자저울 조작 인물은?', ans:'다운', aliases:['다운'] },
-  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', ans:'있다 / 1개', aliases:['있다 / 1개','있다/1개','있다 1개','1개'] }
+  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', ans:'있다 / 1개', aliases:['있다 / 1개','있다/1개','1개'] }
 ];
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -154,39 +153,22 @@ const db = getDatabase(app);
 const roomRef = ref(db, `rooms/${ROOM}`);
 const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
-let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0 };
+let state = {
+  phase:'lobby', qIndex:0, timerEnd:0, teams:{}, answers:{}, votes:{},
+  select1:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0
+};
 let isHost = false;
 let hostSlideMode = false;
 let myName = localStorage.getItem('ess_name') || '';
 let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 
-function syncNameUI() {
-  if (myName) {
-    document.getElementById('nameBox').style.display = 'none';
-    document.getElementById('myInfo').textContent = `등록된 이름: ${myName} (기기 고정)`;
-  } else {
-    document.getElementById('nameBox').style.display = 'flex';
-    document.getElementById('playerNameInput').value = '';
-    document.getElementById('myInfo').textContent = '';
-  }
-}
-syncNameUI();
-
 function applyHostVisibility() {
   if (!isHost) return;
   document.getElementById('hostCard').style.display = hostSlideMode ? 'none' : 'block';
   document.getElementById('playerCard').style.display = hostSlideMode ? 'block' : 'none';
-  if (hostSlideMode) {
-    document.getElementById('nameBox').style.display = 'none';
-    document.getElementById('myInfo').textContent = '진행자 슬라이드 미리보기 모드 (조작 잠금)';
-    renderPlayer();
-  }
+  if (hostSlideMode) renderPlayer();
 }
-
-window.toggleHostSlideView = () => {
-  hostSlideMode = !hostSlideMode;
-  applyHostVisibility();
-};
+window.toggleHostSlideView = () => { hostSlideMode = !hostSlideMode; applyHostVisibility(); };
 
 function lockHostUI() {
   isHost = true;
@@ -197,32 +179,14 @@ function lockHostUI() {
   renderHost();
 }
 
-document.getElementById('saveNameBtn').onclick = async () => {
-  if (isHost) return;
-  const v = document.getElementById('playerNameInput').value.trim();
-  if (!v) return;
-  await set(ref(db, `rooms/${ROOM}/players/${DEVICE_ID}`), { name:v, at:Date.now() });
-  localStorage.setItem('ess_name', v);
-  myName = v;
-  document.getElementById('resetNotice').style.display = 'none';
-  syncNameUI();
-  renderPlayer();
+document.getElementById('hostAuthBtn').onclick = () => {
+  if (document.getElementById('hostCodeInput').value === HOST_CODE) lockHostUI();
+  else alert('코드가 일치하지 않습니다.');
 };
 
 document.getElementById('restartBtn').onclick = () => {
   document.getElementById('resetNotice').style.display = 'none';
-  localStorage.removeItem('ess_name');
-  myName = '';
-  syncNameUI();
-  renderPlayer();
-};
-
-document.getElementById('hostAuthBtn').onclick = () => {
-  if (document.getElementById('hostCodeInput').value === HOST_CODE) {
-    lockHostUI();
-  } else {
-    alert('코드가 일치하지 않습니다.');
-  }
+  localStorage.removeItem('ess_name'); myName = ''; renderPlayer();
 };
 
 onValue(ref(db, '.info/connected'), async (snap) => {
@@ -236,231 +200,281 @@ onValue(roomRef, (snap) => {
   const d = snap.val() || {};
   const nextEpoch = Number(d.resetEpoch || 0);
   state = {
-    phase: d.phase || 'lobby',
-    teams: d.teams || {},
-    answers: d.mg1Answers || {},
-    votes: d.mg1Votes || {},
-    mg1History: Array.isArray(d.mg1History) ? d.mg1History : [],
+    phase: d.phase || 'lobby', qIndex: Number(d.qIndex || 0), timerEnd: Number(d.timerEnd || 0),
+    teams: d.teams || {}, answers: d.mg1Answers || {}, votes: d.mg1Votes || {},
+    select1: d.select1 || {}, mg1History: Array.isArray(d.mg1History) ? d.mg1History : [],
     winners: Array.isArray(d.mg1Winners) ? d.mg1Winners : [],
-    players: d.players || {},
-    presence: d.presence || {},
-    resetEpoch: nextEpoch
+    players: d.players || {}, presence: d.presence || {}, resetEpoch: nextEpoch
   };
-
   if (!isHost && nextEpoch > 0 && nextEpoch !== seenResetEpoch) {
     seenResetEpoch = nextEpoch;
     localStorage.setItem('ess_reset_epoch', String(nextEpoch));
-    localStorage.removeItem('ess_name');
-    myName = '';
-    syncNameUI();
+    localStorage.removeItem('ess_name'); myName = '';
     document.getElementById('resetNotice').style.display = 'block';
   }
-
-  const onlineCount = Object.keys(state.presence).length;
   document.getElementById('connBadge').textContent = '실시간 연결됨';
   document.getElementById('connBadge').className = 'badge ok';
   document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
-  document.getElementById('roomBadge').textContent = `접속 ${onlineCount}명 · ${ROOM}`;
-
-  renderRoster();
-
-  if (state.phase === 'quiz_page' && !isHost) {
-    location.href = './quiz.html';
-    return;
-  }
+  document.getElementById('roomBadge').textContent = `접속 ${Object.keys(state.presence).length}명 · ${ROOM}`;
   if (!isHost || hostSlideMode) renderPlayer();
   if (isHost) renderHost();
 });
 
-function renderRoster() {
-  const list = Object.values(state.players || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
-  document.getElementById('rosterCount').textContent = String(list.length);
-  document.getElementById('rosterList').innerHTML = list.length
-    ? list.map((p, idx) => `<span class="roster-chip">${idx + 1}. ${p.name}</span>`).join('')
-    : '<span class="mut">아직 등록된 참가자가 없습니다.</span>';
-}
+setInterval(() => {
+  const el = document.getElementById('liveTimer');
+  if (!el || !state.timerEnd) return;
+  const rem = Math.max(0, Math.ceil((state.timerEnd - Date.now()) / 1000));
+  const m = String(Math.floor(rem / 60)).padStart(2, '0');
+  const s = String(rem % 60).padStart(2, '0');
+  el.textContent = `${m}:${s}`;
+}, 250);
 
 window.setPhase = (phase) => update(roomRef, { phase });
-window.goQuizPage = async () => {
-  await update(roomRef, { phase: 'quiz_page' });
-  location.href = './quiz.html';
-};
+window.startObserve10 = () => update(roomRef, { phase:'observe10', timerEnd: Date.now() + 10 * 60 * 1000 });
+window.startQuizQuestion = (idx) => update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 });
 
 window.resetAllSeminar = async () => {
-  if (!confirm('저장된 팀, 점수, 투표, 참가자 등록을 모두 초기화하고 모바일 로그인도 리셋할까요?')) return;
+  if (!confirm('모든 기록과 참가자 등록·모바일 로그인을 초기화할까요?')) return;
   const resetEpoch = Date.now();
-  await set(roomRef, {
-    phase: 'lobby',
-    resetEpoch,
-    teams: null,
-    players: null,
-    mg1Answers: null,
-    mg1Votes: null,
-    mg1History: null,
-    mg1Winners: null,
-    presence: state.presence || null
-  });
+  await set(roomRef, { phase:'lobby', qIndex:0, timerEnd:0, resetEpoch, presence: state.presence || null });
   seenResetEpoch = resetEpoch;
   localStorage.setItem('ess_reset_epoch', String(resetEpoch));
 };
 
-window.addTeam = async () => {
+window.registerName = async () => {
+  if (isHost) return;
+  const v = (document.getElementById('playerNameInput')?.value || '').trim();
+  if (!v) return;
+  await set(ref(db, `rooms/${ROOM}/players/${DEVICE_ID}`), { name:v, at:Date.now() });
+  localStorage.setItem('ess_name', v); myName = v;
+  renderPlayer();
+};
+
+window.pickSelect1 = (choice) => {
+  if (!isHost && myName) set(ref(db, `rooms/${ROOM}/select1/${DEVICE_ID}`), { name:myName, choice });
+};
+
+function getAssignedNames() {
+  const used = new Set();
+  for (const t of Object.values(state.teams)) {
+    if (t.leader) used.add(t.leader);
+    (t.members || []).forEach(m => used.add(m));
+  }
+  return used;
+}
+
+window.addTeamUnique = async () => {
   const name = document.getElementById('teamNameInput').value.trim();
   const mode = document.getElementById('teamModeSelect').value;
-  const members = document.getElementById('teamMembersInput').value.split(',').map(s=>s.trim()).filter(Boolean);
-  const leader = document.getElementById('teamLeaderInput').value.trim() || members[0] || name;
-  if (!name) return;
+  const leader = document.getElementById('leaderSelect').value;
+  const m2 = document.getElementById('m2Select').value;
+  const m3 = document.getElementById('m3Select').value;
+  if (!name || !leader) return;
+  const members = mode === 'solo' ? [leader] : [...new Set([leader, m2, m3].filter(Boolean))];
+  if (mode === 'trio' && members.length < 3) return alert('3인팀은 중복 없이 3명을 선택하세요.');
+  const used = getAssignedNames();
+  if (members.some(m => used.has(m))) return alert('이미 다른 팀에 배정된 참가자가 있습니다.');
   const id = 't_' + Date.now();
   await set(ref(db, `rooms/${ROOM}/teams/${id}`), {
-    id, name, mode, members: members.length ? members : [name], leader,
-    mg1Correct: 0, baseScore: 0, totalScore: 0, isWinner: false
+    id, name, mode, leader, members, mg1Correct:0, baseScore:0, totalScore:0, isWinner:false
   });
   document.getElementById('teamNameInput').value = '';
-  document.getElementById('teamMembersInput').value = '';
-  document.getElementById('teamLeaderInput').value = '';
 };
 
 const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
-
-window.gradeAndPreview = async () => {
+window.gradeAllQuiz = async () => {
   const updates = {};
-  const scores = [];
+  const list = [];
   for (const [tid] of Object.entries(state.teams)) {
     const ansMap = state.answers[tid] || {};
-    let correct = 0;
+    let c = 0;
     for (const q of MG1_QUESTIONS) {
-      const accepted = [q.ans, ...(q.aliases || [])].map(normAns);
-      if (accepted.includes(normAns(ansMap[q.id]))) correct++;
+      const ok = [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(ansMap[q.id]));
+      if (ok) c++;
     }
-    updates[`teams/${tid}/mg1Correct`] = correct;
-    scores.push({ tid, correct });
+    updates[`teams/${tid}/mg1Correct`] = c;
+    list.push({ tid, c });
   }
-  const maxScore = scores.length ? Math.max(...scores.map(x=>x.correct)) : 0;
-  const topTeams = scores.filter(x=>x.correct === maxScore).map(x=>x.tid);
-  const winners = topTeams.length === 1 ? topTeams : (state.winners.length ? state.winners : []);
+  const maxC = list.length ? Math.max(...list.map(x => x.c)) : 0;
+  const tops = list.filter(x => x.c === maxC).map(x => x.tid);
+  const winners = tops.length === 1 ? tops : state.winners;
   for (const tid of Object.keys(state.teams)) updates[`teams/${tid}/isWinner`] = winners.includes(tid);
   updates.mg1Winners = winners;
   await update(roomRef, updates);
 };
 
 window.toggleWinnerCheck = async (tid, checked) => {
-  const setW = new Set(state.winners);
-  checked ? setW.add(tid) : setW.delete(tid);
-  const winners = [...setW];
+  const s = new Set(state.winners);
+  checked ? s.add(tid) : s.delete(tid);
+  const winners = [...s];
   const updates = { mg1Winners: winners };
   for (const id of Object.keys(state.teams)) updates[`teams/${id}/isWinner`] = winners.includes(id);
   await update(roomRef, updates);
 };
 
-window.applyScores = async () => {
-  const snap = await get(roomRef);
-  const d = snap.val() || {};
-  const teams = d.teams || {};
-  const winners = d.mg1Winners || [];
-  const hist = Array.isArray(d.mg1History) ? [...d.mg1History] : [];
-
+async function pushHistory(teams) {
+  const hist = Array.isArray(state.mg1History) ? [...state.mg1History] : [];
   hist.push(JSON.parse(JSON.stringify(teams)));
   if (hist.length > 2) hist.shift();
+  await update(roomRef, { mg1History: hist });
+}
 
-  const nextTeams = JSON.parse(JSON.stringify(teams));
-  for (const [tid, t] of Object.entries(nextTeams)) {
+window.applyChoice2 = async (roundKey) => {
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const teams = JSON.parse(JSON.stringify(d.teams || {}));
+  const winners = d.mg1Winners || [];
+  const votes = d.mg1Votes?.[roundKey] || {};
+  await pushHistory(teams);
+
+  for (const [tid, t] of Object.entries(teams)) {
     const isWin = winners.includes(tid);
-    t.baseScore = (t.baseScore || 0) + (isWin ? 7 : -3);
+    if (isWin) {
+      if (t.mode === 'solo') t.baseScore = (t.baseScore || 0) + 7;
+      else {
+        const v = Object.values(votes[tid] || {});
+        const commit = v.filter(x => x === 'commit').length >= Math.ceil((t.members?.length || 3) / 2);
+        t.baseScore = (t.baseScore || 0) + (commit ? 7 : 7);
+      }
+    } else {
+      t.baseScore = (t.baseScore || 0) - 3;
+    }
     t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
   }
-  await update(roomRef, { teams: nextTeams, mg1History: hist });
+  await update(roomRef, { teams });
 };
 
 window.rollbackMG1 = async () => {
-  const snap = await get(roomRef);
-  const d = snap.val() || {};
-  const hist = Array.isArray(d.mg1History) ? [...d.mg1History] : [];
-  if (!hist.length) return alert('롤백할 이력이 없습니다.');
-  const prevTeams = hist.pop();
-  await update(roomRef, { teams: prevTeams, mg1History: hist });
+  const hist = Array.isArray(state.mg1History) ? [...state.mg1History] : [];
+  if (!hist.length) return alert('롤백 이력이 없습니다.');
+  const prev = hist.pop();
+  await update(roomRef, { teams: prev, mg1History: hist });
 };
 
 function findMyTeam() {
   return Object.values(state.teams).find(t => (t.members || []).includes(myName) || t.leader === myName);
 }
 
-function renderPlayer() {
-  const el = document.getElementById('playerStage');
-  const myTeam = findMyTeam();
-  if (state.phase === 'team_lock') {
-    el.innerHTML = myTeam
-      ? `<div class="q-item"><b>내 팀: ${myTeam.name}</b> (${myTeam.mode}) / 팀장: ${myTeam.leader}<br/>멤버: ${(myTeam.members||[]).join(', ')}</div>`
-      : `<p class="mut">팀 편성 대기 중입니다.</p>`;
-    return;
-  }
-  if (state.phase === 'observe') {
-    el.innerHTML = `<p><b>관찰 타임:</b> 그림 속 인원·이름·소품을 기억하세요.</p><img class="mem-img" src="./01_memory.png" alt="01_memory" />`;
-    return;
-  }
-  if (state.phase === 'quiz') {
-    if (!myTeam) { el.innerHTML = '<p class="mut">팀 배정 후 퀴즈 제출이 가능합니다.</p>'; return; }
-    const saved = state.answers[myTeam.id] || {};
-    el.innerHTML = MG1_QUESTIONS.map((q, i) => `
-      <div class="q-item">
-        <div><b>Q${i+1}.</b> ${q.q}</div>
-        <div class="row" style="margin-top:6px">
-          <input id="ans_${q.id}" value="${saved[q.id] || ''}" placeholder="단답형 정답 입력" />
-          <button class="pri" onclick="submitAns('${myTeam.id}','${q.id}',document.getElementById('ans_${q.id}').value)">저장</button>
-          ${saved[q.id] ? `<span class="mut">저장됨: ${saved[q.id]}</span>` : ''}
-        </div>
-      </div>`).join('');
-    return;
-  }
-  if (state.phase === 'vote') {
-    if (!myTeam) return;
-    const isWin = state.winners.includes(myTeam.id);
-    if (isWin && myTeam.mode === 'trio') {
-      el.innerHTML = `<div class="q-item"><b>승리 3인팀 선택 (다수결)</b><div class="row" style="margin-top:8px">
-        <button class="pri" onclick="castVote('${myTeam.id}','${DEVICE_ID}','commit')">헌신 (팀장+1, 팀원+3)</button>
-        <button class="warn" onclick="castVote('${myTeam.id}','${DEVICE_ID}','take')">독식 (팀장 독식)</button>
-      </div></div>`;
-    } else if (!isWin && myTeam.leader === myName) {
-      el.innerHTML = `<div class="q-item"><b>패배 팀장 단독 결정</b><div class="row" style="margin-top:8px">
-        <button class="warn" onclick="setSacrifice('${myTeam.id}')">희생 (-3점)</button>
-      </div></div>`;
-    } else {
-      el.innerHTML = `<p class="mut">${isWin ? '승리 팀 투표/정산 대기 중' : '패배 팀장 결정 대기 중'}</p>`;
-    }
-    return;
-  }
-  el.innerHTML = `<p class="mut">진행자 안내를 기다려 주세요.</p>`;
+function renderRosterHtml() {
+  const list = Object.values(state.players || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
+  return `<div class="q-item"><b>등록된 참가자 목록 (${list.length}명)</b><div class="roster">${
+    list.length ? list.map((p, i) => `<span class="roster-chip">${i + 1}. ${p.name}</span>`).join('') : '<span class="mut">아직 등록자가 없습니다.</span>'
+  }</div></div>`;
 }
 
-window.submitAns = (tid, qid, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), String(val || '').trim()); };
-window.castVote = (tid, did, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/${did}`), val); };
-window.setSacrifice = (tid) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/sacrifice`), true); };
+function renderTeamBoardHtml() {
+  const teams = Object.values(state.teams);
+  const trios = teams.filter(t => t.mode === 'trio');
+  const solos = teams.filter(t => t.mode === 'solo');
+  return `<div class="grid2">
+    <div class="q-item"><b>3인팀 (${trios.length})</b>${trios.map((t, i) => `<div>${i+1}. ${t.name} — ${(t.members||[]).join(', ')} (팀장: ${t.leader})</div>`).join('') || '<p class="mut">없음</p>'}</div>
+    <div class="q-item"><b>1인팀 (${solos.length})</b>${solos.map((t, i) => `<div>${i+1}. ${t.name} — ${t.leader}</div>`).join('') || '<p class="mut">없음</p>'}</div>
+  </div>`;
+}
+
+function renderPlayer() {
+  const el = document.getElementById('playerStage');
+  const p = state.phase;
+  if (p === 'lobby') {
+    el.innerHTML = `<div class="hero"><h1>지구시스템과학 융합연구 세미나 3부</h1><p class="mut">이름을 등록하고 대기해 주세요.</p></div>` +
+      (myName ? `<p class="mut" style="text-align:center">등록 완료: <b>${myName}</b> (기기 고정)</p>` :
+      `<div class="row" style="justify-content:center;margin-bottom:12px"><input id="playerNameInput" placeholder="이름 입력" /><button class="pri" onclick="registerName()">등록</button></div>`) +
+      renderRosterHtml();
+    return;
+  }
+  if (p === 'intro_choice') {
+    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다. 팀 전략과 눈치 싸움으로 승점을 확보하세요.</p></div>`;
+    return;
+  }
+  if (p === 'intro_mg1') {
+    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p>제시된 그림 속 인원·이름·소품·배치를 10분간 기억한 뒤, 10문항 퀴즈(문항당 1분)를 풀어 주세요.</p></div>`;
+    return;
+  }
+  if (p === 'select1') {
+    const mine = state.select1[DEVICE_ID]?.choice;
+    el.innerHTML = `<div class="hero"><h1>선택 1: 개인팀 vs 3인팀</h1><p class="mut">원하는 참여 형태를 선택하세요.</p>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="${mine==='solo'?'pri':''}" onclick="pickSelect1('solo')">1인팀</button>
+        <button class="${mine==='trio'?'pri':''}" onclick="pickSelect1('trio')">3인팀</button>
+      </div></div>`;
+    return;
+  }
+  if (p === 'team_board') {
+    el.innerHTML = `<h2>팀 결성 화면</h2>` + renderTeamBoardHtml();
+    return;
+  }
+  if (p === 'observe10') {
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>10분 관찰 타임</b><span id="liveTimer" class="timer">10:00</span></div>
+      <img class="mem-img" src="./01_memory.png" alt="01_memory" style="margin-top:10px" />`;
+    return;
+  }
+  if (p === 'quiz1') {
+    const myTeam = findMyTeam();
+    const q = MG1_QUESTIONS[state.qIndex] || MG1_QUESTIONS[0];
+    const saved = myTeam ? (state.answers[myTeam.id]?.[q.id] || '') : '';
+    const isCorrect = saved ? [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(saved)) : null;
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / 10</b><span id="liveTimer" class="timer">01:00</span></div>
+      <div class="q-item" style="margin-top:10px"><h3>${q.q}</h3>
+      ${myTeam ? `<div class="row"><input id="qInput" value="${saved}" placeholder="정답 입력" />
+        <button class="pri" onclick="set(ref(db,'rooms/${ROOM}/mg1Answers/${myTeam.id}/${q.id}'),document.getElementById('qInput').value.trim())">제출</button></div>
+        ${isCorrect === null ? '' : `<p class="${isCorrect?'ok-txt':'bad-txt'}">${isCorrect?'정답입니다!':'오답입니다.'}</p>`}` : '<p class="mut">팀 배정 대기 중</p>'}</div>`;
+    return;
+  }
+  if (p === 'score_mid') {
+    const teams = Object.values(state.teams).sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+    el.innerHTML = `<h2>팀별 점수 & 상위/하위권</h2>` + teams.map((t, i) =>
+      `<div class="q-item"><b>${i+1}. ${t.name}</b> — ${t.totalScore || 0}점 (${t.isWinner ? '상위권' : '하위권'})</div>`).join('');
+    return;
+  }
+  if (p === 'choice2_1' || p === 'choice2_2') {
+    const roundKey = p === 'choice2_1' ? '2-1' : '2-2';
+    const myTeam = findMyTeam();
+    el.innerHTML = `<h2>선택 ${roundKey} — 상점/희생 배분</h2>` + (myTeam ? (myTeam.isWinner
+      ? `<div class="row"><button class="pri" onclick="set(ref(db,'rooms/${ROOM}/mg1Votes/${roundKey}/${myTeam.id}/${DEVICE_ID}'),'commit')">헌신</button>
+         <button class="warn" onclick="set(ref(db,'rooms/${ROOM}/mg1Votes/${roundKey}/${myTeam.id}/${DEVICE_ID}'),'take')">독식</button></div>`
+      : `<p class="mut">하위권 팀 희생(-3점) 반영 대상입니다.</p>`) : '<p class="mut">팀 정보 대기 중</p>');
+    return;
+  }
+  if (p === 'rank_asc') {
+    const teams = Object.values(state.teams).sort((a, b) => (a.totalScore || 0) - (b.totalScore || 0));
+    el.innerHTML = `<h2>현재 점수 공개 (오름차순)</h2>` + teams.map((t, i) =>
+      `<div class="q-item">${i+1}위. <b>${t.name}</b> (${(t.members||[]).join(', ')}) — ${t.totalScore || 0}점</div>`).join('');
+    return;
+  }
+  if (p === 'to_mg2') {
+    el.innerHTML = `<div class="hero"><h1>Minigame 2로 이동합니다</h1><p class="mut">다음 게임 안내를 기다려 주세요.</p>
+      <button class="pri" onclick="location.href='./quiz.html'">Minigame 2 (quiz.html) 열기</button></div>`;
+  }
+}
 
 function renderHost() {
-  document.querySelectorAll('[data-phase]').forEach(btn => {
-    btn.classList.toggle('pri', btn.dataset.phase === state.phase);
-  });
+  document.querySelectorAll('[data-phase]').forEach(b => b.classList.toggle('pri', b.dataset.phase === state.phase));
   document.getElementById('resetAllBtn').disabled = state.phase !== 'lobby';
   document.getElementById('rollbackBtn').textContent = `롤백 (${state.mg1History.length}/2)`;
   document.getElementById('rollbackBtn').disabled = state.mg1History.length === 0;
 
-  const teams = Object.values(state.teams);
-  const maxC = teams.length ? Math.max(...teams.map(t=>t.mg1Correct||0)) : 0;
-  const ties = teams.filter(t => (t.mg1Correct||0) === maxC && maxC > 0);
-  const tieBox = document.getElementById('tieBox');
-  if (ties.length > 1) {
-    tieBox.style.display = 'block';
-    tieBox.innerHTML = `<b>동점 발생 (${ties.map(t=>t.name).join(', ')})</b> — 가위바위보 후 표의 <b>승자 체크</b>로 승자 팀을 확정하세요.`;
-  } else {
-    tieBox.style.display = 'none';
-  }
+  document.getElementById('qNavButtons').innerHTML = MG1_QUESTIONS.map((_, i) =>
+    `<button class="${state.phase==='quiz1'&&state.qIndex===i?'pri':''}" onclick="startQuizQuestion(${i})">Q${i+1}</button>`).join('');
 
-  document.getElementById('teamTableBody').innerHTML = teams.map(t => `
-    <tr>
-      <td><input type="checkbox" ${state.winners.includes(t.id)?'checked':''} onchange="toggleWinnerCheck('${t.id}',this.checked)" /></td>
-      <td>${t.name}</td><td>${t.mode}</td><td>${t.leader}</td><td>${(t.members||[]).join(', ')}</td>
-      <td>${t.mg1Correct||0}</td><td>${t.baseScore||0}</td><td><b>${t.totalScore||0}</b></td>
-      <td>${state.winners.includes(t.id)?'승리':'패배'}</td>
-    </tr>`).join('');
+  const players = Object.values(state.players || {}).map(p => p.name);
+  const used = getAssignedNames();
+  const avail = players.filter(n => !used.has(n));
+  const opts = ['<option value="">선택</option>', ...avail.map(n => `<option value="${n}">${n}</option>`)].join('');
+  ['leaderSelect', 'm2Select', 'm3Select'].forEach(id => { document.getElementById(id).innerHTML = opts; });
+  document.getElementById('assignedHint').textContent = `배정 완료 ${used.size}명 / 미배정 ${avail.length}명`;
+
+  const teams = Object.values(state.teams);
+  const maxC = teams.length ? Math.max(...teams.map(t => t.mg1Correct || 0)) : 0;
+  const ties = teams.filter(t => (t.mg1Correct || 0) === maxC && maxC > 0);
+  const tieBox = document.getElementById('tieBox');
+  tieBox.style.display = ties.length > 1 ? 'block' : 'none';
+  if (ties.length > 1) tieBox.innerHTML = `<b>동점 발생:</b> ${ties.map(t=>t.name).join(', ')} — 가위바위보 후 아래 표에서 상위 체크`;
+
+  document.getElementById('teamTableBody').innerHTML = teams.map(t => `<tr>
+    <td><input type="checkbox" ${state.winners.includes(t.id)?'checked':''} onchange="toggleWinnerCheck('${t.id}',this.checked)" /></td>
+    <td>${t.name}</td><td>${t.mode}</td><td>${t.leader}</td><td>${(t.members||[]).join(', ')}</td>
+    <td>${t.mg1Correct||0}</td><td>${t.baseScore||0}</td><td><b>${t.totalScore||0}</b></td>
+  </tr>`).join('');
 }
 </script>
 </body>
