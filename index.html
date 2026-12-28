@@ -103,7 +103,7 @@
     </div>
 
     <div class="q-item">
-      <b>퀴즈 문항 제어 (1문제당 1분 · 총 11문항)</b>
+      <b>퀴즈 문항 제어 (1문제당 1분 · 총 11문항 · 타이머 종료 후 진행자가 다음 문항 이동)</b>
       <div class="row" id="qNavButtons" style="margin-top:8px"></div>
     </div>
 
@@ -133,7 +133,7 @@
     <div id="tieBox" class="q-item" style="display:none"></div>
     <table>
       <thead>
-        <tr><th>상위</th><th>팀</th><th>유형</th><th>팀장(1번)</th><th>멤버</th><th>정답</th><th>팀 총점 수기수정</th><th>저장</th></tr>
+        <tr><th>상위 체크</th><th>팀</th><th>유형</th><th>팀장(1번)</th><th>멤버</th><th>정답 수 (자동)</th><th>팀 총점 수기수정</th><th>저장</th></tr>
       </thead>
       <tbody id="teamTableBody"></tbody>
     </table>
@@ -204,10 +204,22 @@ let isHost = false;
 let hostSlideMode = false;
 let select1SavedToast = '';
 let lastTimerDone = false;
+let editingQuizKey = ''; // "teamId_qId" when user clicked 수정
 let myName = localStorage.getItem('ess_name') || '';
 let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 
 const pKey = (name) => encodeURIComponent(String(name || '').trim());
+const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+function countCorrectForTeam(tid) {
+  const ansMap = state.answers[tid] || {};
+  let c = 0;
+  for (const q of MG1_QUESTIONS) {
+    const ok = [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(ansMap[q.id]));
+    if (ok) c++;
+  }
+  return c;
+}
 
 function applyHostVisibility() {
   if (!isHost) return;
@@ -280,7 +292,11 @@ setInterval(() => {
   const doneNow = Boolean(state.timerEnd && rem === 0);
   if (doneNow !== lastTimerDone) {
     lastTimerDone = doneNow;
-    if (state.phase === 'quiz1') renderPlayer();
+    if (state.phase === 'quiz1') {
+      editingQuizKey = '';
+      renderPlayer();
+      if (isHost) renderHost();
+    }
   }
 }, 250);
 
@@ -288,6 +304,16 @@ window.setPhase = (phase) => update(roomRef, { phase });
 window.stepSlide = (delta) => {
   if (!isHost) return;
   const curKey = state.phase === 'observe' ? 'observe10' : state.phase;
+  if (curKey === 'quiz1') {
+    if (delta > 0 && state.qIndex < MG1_QUESTIONS.length - 1) {
+      startQuizQuestion(state.qIndex + 1);
+      return;
+    }
+    if (delta < 0 && state.qIndex > 0) {
+      startQuizQuestion(state.qIndex - 1);
+      return;
+    }
+  }
   const idx = SLIDE_ORDER.indexOf(curKey);
   const nextIdx = Math.min(SLIDE_ORDER.length - 1, Math.max(0, (idx < 0 ? 0 : idx) + delta));
   const target = SLIDE_ORDER[nextIdx];
@@ -298,7 +324,11 @@ window.stepSlide = (delta) => {
 };
 
 window.startObserve10 = () => { lastTimerDone = false; update(roomRef, { phase:'observe10', timerEnd: Date.now() + 10 * 60 * 1000 }); };
-window.startQuizQuestion = (idx) => { lastTimerDone = false; update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 }); };
+window.startQuizQuestion = (idx) => {
+  lastTimerDone = false;
+  editingQuizKey = '';
+  update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 });
+};
 window.toggleSelect1Lock = () => update(roomRef, { select1Locked: !state.select1Locked });
 
 window.resetAllSeminar = async () => {
@@ -318,11 +348,28 @@ window.registerName = async () => {
   renderPlayer();
 };
 
+// 팀원 누구나 제출·수정 가능 (동기화)
 window.submitQuizAnswer = async (tid, qid) => {
-  const myTeam = findMyTeam();
-  if (isHost || !myTeam || myTeam.leader !== myName) return;
+  if (isHost) return;
+  const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
+  if (isTimerDone) return;
   const val = (document.getElementById('qInput')?.value || '').trim();
+  if (!val) return alert('답안을 입력해 주세요.');
   await set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
+  editingQuizKey = '';
+  renderPlayer();
+};
+
+window.enableQuizEdit = (tid, qid) => {
+  const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
+  if (isTimerDone) return;
+  editingQuizKey = `${tid}_${qid}`;
+  renderPlayer();
+  setTimeout(() => document.getElementById('qInput')?.focus(), 0);
+};
+
+window.cancelQuizEdit = () => {
+  editingQuizKey = '';
   renderPlayer();
 };
 
@@ -412,27 +459,15 @@ window.addTeamUnique = async () => {
   document.getElementById('teamNameInput').value = '';
 };
 
-const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 window.gradeAllQuiz = async () => {
   const updates = {};
-  const scores = [];
   for (const [tid, t] of Object.entries(state.teams)) {
-    const ansMap = state.answers[tid] || {};
-    let c = 0;
-    for (const q of MG1_QUESTIONS) {
-      const ok = [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(ansMap[q.id]));
-      if (ok) c++;
-    }
+    const c = countCorrectForTeam(tid);
     updates[`teams/${tid}/mg1Correct`] = c;
     updates[`teams/${tid}/totalScore`] = (t.baseScore || 0) + c;
-    scores.push({ tid, c });
   }
-  const maxC = scores.length ? Math.max(...scores.map(x => x.c)) : 0;
-  const tops = scores.filter(x => x.c === maxC).map(x => x.tid);
-  const winners = tops.length === 1 ? tops : state.winners;
-  for (const tid of Object.keys(state.teams)) updates[`teams/${tid}/isWinner`] = winners.includes(tid);
-  updates.mg1Winners = winners;
   await update(roomRef, updates);
+  alert('정답 수 및 팀 기본 점수가 반영되었습니다. 표의 상위 체크박스로 상위권/하위권을 직접 확정해 주세요.');
 };
 
 window.toggleWinnerCheck = async (tid, checked) => {
@@ -468,10 +503,11 @@ window.applyDevilsPlanChoice = async (roundKey) => {
     const members = t.members?.length ? t.members : [t.leader];
     const leader = t.leader || members[0];
     const teamVotes = votesByTeam[tid] || {};
+    const liveCorrect = countCorrectForTeam(tid);
 
     if (isWin) {
       t.baseScore = (t.baseScore || 0) + 7;
-      t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
+      t.totalScore = (t.baseScore || 0) + liveCorrect;
       const ballotVals = Object.entries(teamVotes)
         .filter(([k]) => k !== 'leaderSacrifice')
         .map(([, v]) => v?.choice || v);
@@ -499,7 +535,7 @@ window.applyDevilsPlanChoice = async (roundKey) => {
       }
     } else {
       t.baseScore = (t.baseScore || 0) - 4;
-      t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
+      t.totalScore = (t.baseScore || 0) + liveCorrect;
       const sacrificed = Boolean(teamVotes.leaderSacrifice);
       const targets = sacrificed ? [leader] : members;
       targets.forEach(m => {
@@ -545,7 +581,8 @@ window.distributeToIndividuals = async () => {
     const key = pKey(name);
     const team = teams.find(t => (t.members || []).includes(name) || t.leader === name);
     const cnt = Math.max(1, team?.members?.length || 1);
-    const shared = team ? Number(((team.totalScore || 0) / cnt).toFixed(1)) : 0;
+    const teamTotal = team ? (team.totalScore || 0) : 0;
+    const shared = team ? Number((teamTotal / cnt).toFixed(1)) : 0;
     const adj = Number(nextIndiv[key]?.adj || 0);
     nextIndiv[key] = {
       name,
@@ -616,9 +653,16 @@ function renderSlideNav() {
   if (!showNav) return;
   const curKey = state.phase === 'observe' ? 'observe10' : state.phase;
   const idx = Math.max(0, SLIDE_ORDER.indexOf(curKey));
-  document.getElementById('slidePosLabel').textContent = `${idx + 1} / ${SLIDE_ORDER.length} · ${PHASE_LABELS[curKey] || curKey}`;
-  document.getElementById('prevSlideBtn').disabled = idx === 0;
-  document.getElementById('nextSlideBtn').disabled = idx === SLIDE_ORDER.length - 1;
+  if (curKey === 'quiz1') {
+    document.getElementById('slidePosLabel').textContent = `퀴즈 Q${state.qIndex + 1} / ${MG1_QUESTIONS.length}`;
+    document.getElementById('prevSlideBtn').disabled = false;
+    document.getElementById('nextSlideBtn').textContent = state.qIndex < MG1_QUESTIONS.length - 1 ? `다음 문제 (Q${state.qIndex + 2}) →` : '팀별 점수 보기 →';
+  } else {
+    document.getElementById('slidePosLabel').textContent = `${idx + 1} / ${SLIDE_ORDER.length} · ${PHASE_LABELS[curKey] || curKey}`;
+    document.getElementById('prevSlideBtn').disabled = idx === 0;
+    document.getElementById('nextSlideBtn').textContent = '다음 →';
+  }
+  document.getElementById('nextSlideBtn').disabled = idx === SLIDE_ORDER.length - 1 && curKey !== 'quiz1';
 }
 
 function renderPlayer() {
@@ -631,7 +675,7 @@ function renderPlayer() {
     renderSlideNav(); return;
   }
   if (p === 'intro_mg1') {
-    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">Observation &amp; 11-Question Recall</p><p>제시된 그림을 10분간 관찰한 뒤, 팀장 1명이 11문항(문항당 1분) 답안을 제출합니다. 정답/오답은 타이머 00:00 이후 공개됩니다.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">Observation &amp; 11-Question Recall</p><p>제시된 그림을 10분간 관찰한 뒤, 11문항(문항당 1분) 답안을 제출합니다. 한 명이 제출/수정하면 팀 전체에 동기화되며, 타이머 00:00 전까지 수정 가능합니다.</p></div>`;
     renderSlideNav(); return;
   }
   if (p === 'select1') {
@@ -668,31 +712,46 @@ function renderPlayer() {
     const saved = myTeam ? (state.answers[myTeam.id]?.[q.id] || '') : '';
     const isCorrect = saved ? [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(saved)) : false;
     const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
-    const isLeader = Boolean(myTeam && myTeam.leader === myName);
+    const editKey = myTeam ? `${myTeam.id}_${q.id}` : '';
+    const isEditing = editingQuizKey === editKey;
 
     let bodyHtml = '<p class="mut">팀 배정 대기 중</p>';
-    if (myTeam) {
-      if (!isLeader) {
-        bodyHtml = `<p class="mut">팀장 <b>${myTeam.leader}</b>님이 답안을 작성 중입니다. 잠시만 기다려 주세요.</p>`;
-      } else if (!isTimerDone) {
-        bodyHtml = saved
-          ? `<p class="ok-txt">답안 제출 완료 (${saved}) — 타이머가 00:00이 되면 정답/오답이 공개됩니다.</p>`
-          : `<div class="row"><input id="qInput" placeholder="단답형 정답 입력" />
-               <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button></div>`;
+    if (isHost && hostSlideMode) {
+      bodyHtml = isTimerDone
+        ? `<p class="ok-txt">시간 종료! 정답: <b>${q.ans}</b> — 우측 하단 <b>다음 문제</b> 버튼을 눌러주세요.</p>`
+        : `<p class="mut">참가자들이 답안을 작성·수정 중입니다. (00:00 이후 정답 공개)</p>`;
+    } else if (myTeam) {
+      if (!isTimerDone) {
+        if (!saved || isEditing) {
+          bodyHtml = `<div class="row">
+            <input id="qInput" value="${isEditing ? saved : ''}" placeholder="단답형 정답 입력" />
+            <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button>
+            ${isEditing ? `<button onclick="cancelQuizEdit()">취소</button>` : ''}
+          </div>
+          <p class="mut" style="margin-top:6px">팀원 중 1명이 제출/수정하면 팀 전체 화면에 동일하게 동기화됩니다.</p>`;
+        } else {
+          bodyHtml = `<p class="ok-txt">제출했습니다! (현재 답안: <b>${saved}</b>)</p>
+          <div class="row" style="margin-top:8px">
+            <button class="warn" onclick="enableQuizEdit('${myTeam.id}','${q.id}')">수정</button>
+            <span class="mut">타이머가 00:00이 될 때까지 수정할 수 있습니다.</span>
+          </div>`;
+        }
       } else {
         bodyHtml = saved
-          ? `<p class="${isCorrect?'ok-txt':'bad-txt'}">제출 답안: ${saved} → ${isCorrect?'정답!':'오답!'}</p>`
-          : `<p class="bad-txt">미제출 (오답 처리)</p>`;
+          ? `<p class="${isCorrect?'ok-txt':'bad-txt'}">제출 답안: ${saved} → ${isCorrect?'정답입니다!':'오답입니다.'} (정답: ${q.ans})</p>
+             <p class="mut">진행자가 다음 문제로 넘어갈 때까지 대기해 주세요.</p>`
+          : `<p class="bad-txt">미제출 (오답 처리 · 정답: ${q.ans})</p>
+             <p class="mut">진행자가 다음 문제로 넘어갈 때까지 대기해 주세요.</p>`;
       }
     }
-    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / ${MG1_QUESTIONS.length}</b><span id="liveTimer" class="timer">01:00</span></div>
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / ${MG1_QUESTIONS.length}</b><span id="liveTimer" class="timer">${isTimerDone ? '00:00' : '01:00'}</span></div>
       <div class="q-item" style="margin-top:10px"><h3>${q.q}</h3>${bodyHtml}</div>`;
     renderSlideNav(); return;
   }
   if (p === 'score_mid') {
-    const teams = Object.values(state.teams).sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+    const teams = Object.values(state.teams).sort((a, b) => countCorrectForTeam(b.id) - countCorrectForTeam(a.id));
     el.innerHTML = `<h2>팀별 점수 &amp; 상위/하위권</h2>` + teams.map((t, i) =>
-      `<div class="q-item"><b>${i+1}. ${t.name}</b> — ${t.totalScore || 0}점 (${t.isWinner ? '상위권 · 7점 분배' : '하위권 · -4점 분배'})</div>`).join('');
+      `<div class="q-item"><b>${i+1}. ${t.name}</b> — 정답 <b>${countCorrectForTeam(t.id)}개</b> / 총점 ${t.totalScore || 0}점 (${t.isWinner ? '상위권 · 7점 분배' : '하위권 · -4점 분배'})</div>`).join('');
     renderSlideNav(); return;
   }
   if (p === 'choice2_1' || p === 'choice2_2') {
@@ -761,16 +820,17 @@ function renderHost() {
   renderTeamSelectors();
 
   const teams = Object.values(state.teams);
-  const maxC = teams.length ? Math.max(...teams.map(t => t.mg1Correct || 0)) : 0;
-  const ties = teams.filter(t => (t.mg1Correct || 0) === maxC && maxC > 0);
+  const teamCounts = teams.map(t => ({ t, c: countCorrectForTeam(t.id) }));
+  const maxC = teamCounts.length ? Math.max(...teamCounts.map(x => x.c)) : 0;
+  const ties = teamCounts.filter(x => x.c === maxC && maxC > 0);
   const tieBox = document.getElementById('tieBox');
   tieBox.style.display = ties.length > 1 ? 'block' : 'none';
-  if (ties.length > 1) tieBox.innerHTML = `<b>동점 발생:</b> ${ties.map(t=>t.name).join(', ')} — 가위바위보 후 아래 표에서 상위 체크`;
+  if (ties.length > 1) tieBox.innerHTML = `<b>동점 발생:</b> ${ties.map(x=>x.t.name).join(', ')} (${maxC}개) — 가위바위보 후 아래 표에서 <b>상위 체크</b>로 직접 확정하세요.`;
 
-  document.getElementById('teamTableBody').innerHTML = teams.map(t => `<tr>
+  document.getElementById('teamTableBody').innerHTML = teamCounts.map(({ t, c }) => `<tr>
     <td><input type="checkbox" ${state.winners.includes(t.id)?'checked':''} onchange="toggleWinnerCheck('${t.id}',this.checked)" /></td>
     <td>${t.name}</td><td>${t.mode}</td><td>${t.leader}</td><td>${(t.members||[]).join(', ')}</td>
-    <td>${t.mg1Correct||0}</td>
+    <td><b>${c}개</b></td>
     <td><input id="teamScore_${t.id}" class="mini" type="number" step="0.5" value="${t.totalScore ?? 0}" /></td>
     <td><button onclick="saveManualTeamScore('${t.id}')">반영</button></td>
   </tr>`).join('');
