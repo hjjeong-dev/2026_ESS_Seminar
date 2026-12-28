@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>2026 ESS Seminar — 미니게임 1</title>
   <style>
-    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; --acc:#60a5fa; }
+    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
     .wrap{max-width:980px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -27,16 +27,16 @@
   <div class="top">
     <div class="row">
       <span id="connBadge" class="badge">연결 중...</span>
-      <span id="phaseBadge" class="badge">단계: 대기</span>
-      <span id="roomBadge" class="badge"></span>
+      <span id="phaseBadge" class="badge">단계: lobby</span>
+      <span id="roomBadge" class="badge">접속 0명</span>
     </div>
-    <div class="row">
+    <div class="row" id="hostAuthBox">
       <input id="hostCodeInput" type="password" placeholder="진행자 코드" style="width:120px" />
       <button id="hostAuthBtn">진행자 인증</button>
     </div>
   </div>
 
-  <!-- 참가자: 이름 등록 / 팀 확인 -->
+  <!-- 참가자 화면 -->
   <div class="card" id="playerCard">
     <h3>참가자 화면</h3>
     <div id="nameBox" class="row">
@@ -49,14 +49,15 @@
 
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
-    <h3>진행자 컨트롤 (미니게임 1)</h3>
+    <h3>진행자 컨트롤 (미니게임 1 · 참가자 조작 잠금됨)</h3>
     <div class="row" style="margin-bottom:10px">
       <button class="pri" onclick="setPhase('lobby')">1. 대기</button>
       <button onclick="setPhase('team_lock')">2. 팀/결과 고정</button>
       <button onclick="setPhase('observe')">3. 01_memory.png 관찰</button>
       <button onclick="setPhase('quiz')">4. 10문항 퀴즈</button>
       <button onclick="setPhase('vote')">5. 헌신/독식/희생</button>
-      <button class="warn" id="rollbackBtn" onclick="rollbackMG1()">롤백 (2회)</button>
+      <button class="warn" id="rollbackBtn" onclick="rollbackMG1()">롤백 (0/2)</button>
+      <button onclick="goQuizPage()">3부 quiz.html 이동</button>
     </div>
 
     <div class="row" style="margin-bottom:12px">
@@ -87,7 +88,7 @@
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getDatabase, ref, set, update, onValue, runTransaction, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, set, update, onValue, get, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyBxgyiW8i25lZ-kAnnAUi9_eYpTQ4H6SXg',
@@ -115,8 +116,9 @@ const MG1_QUESTIONS = [
 const app = initializeApp(FIREBASE_CONFIG);
 const db = getDatabase(app);
 const roomRef = ref(db, `rooms/${ROOM}`);
+const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
-let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[] };
+let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[], players:{}, presence:{} };
 let isHost = false;
 let myName = localStorage.getItem('ess_name') || '';
 
@@ -125,7 +127,16 @@ if (myName) {
   document.getElementById('myInfo').textContent = `등록된 이름: ${myName} (기기 고정)`;
 }
 
+function lockHostUI() {
+  isHost = true;
+  document.getElementById('hostCard').style.display = 'block';
+  document.getElementById('playerCard').style.display = 'none';
+  document.getElementById('hostAuthBox').innerHTML = '<span class="badge ok">진행자 모드</span>';
+  renderHost();
+}
+
 document.getElementById('saveNameBtn').onclick = async () => {
+  if (isHost) return;
   const v = document.getElementById('playerNameInput').value.trim();
   if (!v) return;
   await set(ref(db, `rooms/${ROOM}/players/${DEVICE_ID}`), { name:v, at:Date.now() });
@@ -138,11 +149,18 @@ document.getElementById('saveNameBtn').onclick = async () => {
 
 document.getElementById('hostAuthBtn').onclick = () => {
   if (document.getElementById('hostCodeInput').value === HOST_CODE) {
-    isHost = true;
-    document.getElementById('hostCard').style.display = 'block';
-    renderHost();
-  } else alert('코드가 일치하지 않습니다.');
+    lockHostUI();
+  } else {
+    alert('코드가 일치하지 않습니다.');
+  }
 };
+
+onValue(ref(db, '.info/connected'), async (snap) => {
+  if (snap.val() === true) {
+    await onDisconnect(presenceRef).remove();
+    await set(presenceRef, { online:true, isHost, at:Date.now() });
+  }
+});
 
 onValue(roomRef, (snap) => {
   const d = snap.val() || {};
@@ -152,17 +170,29 @@ onValue(roomRef, (snap) => {
     answers: d.mg1Answers || {},
     votes: d.mg1Votes || {},
     mg1History: Array.isArray(d.mg1History) ? d.mg1History : [],
-    winners: Array.isArray(d.mg1Winners) ? d.mg1Winners : []
+    winners: Array.isArray(d.mg1Winners) ? d.mg1Winners : [],
+    players: d.players || {},
+    presence: d.presence || {}
   };
+  const onlineCount = Object.keys(state.presence).length;
   document.getElementById('connBadge').textContent = '실시간 연결됨';
   document.getElementById('connBadge').className = 'badge ok';
   document.getElementById('phaseBadge').textContent = `단계: ${state.phase}`;
-  document.getElementById('roomBadge').textContent = `ROOM: ${ROOM}`;
-  renderPlayer();
+  document.getElementById('roomBadge').textContent = `접속 ${onlineCount}명 · ${ROOM}`;
+
+  if (state.phase === 'quiz_page' && !isHost) {
+    location.href = './quiz.html';
+    return;
+  }
+  if (!isHost) renderPlayer();
   if (isHost) renderHost();
 });
 
 window.setPhase = (phase) => update(roomRef, { phase });
+window.goQuizPage = async () => {
+  await update(roomRef, { phase: 'quiz_page' });
+  location.href = './quiz.html';
+};
 
 window.addTeam = async () => {
   const name = document.getElementById('teamNameInput').value.trim();
@@ -175,12 +205,15 @@ window.addTeam = async () => {
     id, name, mode, members: members.length ? members : [name], leader,
     mg1Correct: 0, baseScore: 0, totalScore: 0, isWinner: false
   });
+  document.getElementById('teamNameInput').value = '';
+  document.getElementById('teamMembersInput').value = '';
+  document.getElementById('teamLeaderInput').value = '';
 };
 
 window.gradeAndPreview = async () => {
   const updates = {};
   const scores = [];
-  for (const [tid, team] of Object.entries(state.teams)) {
+  for (const [tid] of Object.entries(state.teams)) {
     const ansMap = state.answers[tid] || {};
     let correct = 0;
     for (const q of MG1_QUESTIONS) if (ansMap[q.id] === q.ans) correct++;
@@ -219,17 +252,9 @@ window.applyScores = async () => {
   for (const [tid, t] of Object.entries(nextTeams)) {
     const isWin = winners.includes(tid);
     if (isWin) {
-      if (t.mode === 'solo') {
-        t.baseScore = (t.baseScore || 0) + 7;
-      } else {
-        const vList = Object.values(votes[tid] || {});
-        const commitCount = vList.filter(v => v === 'commit').length;
-        const isCommit = commitCount >= Math.ceil((t.members?.length || 3) / 2);
-        t.baseScore = (t.baseScore || 0) + (isCommit ? 7 : 7); // 다수결 확정(헌신: 팀장+1/팀원+3, 독식: 팀장+7)
-      }
+      t.baseScore = (t.baseScore || 0) + 7;
     } else {
-      const sac = votes[tid]?.sacrifice === true;
-      t.baseScore = (t.baseScore || 0) + (sac ? -3 : -3);
+      t.baseScore = (t.baseScore || 0) - 3;
     }
     t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
   }
@@ -294,12 +319,12 @@ function renderPlayer() {
   el.innerHTML = `<p class="mut">진행자 안내를 기다려 주세요.</p>`;
 }
 
-window.submitAns = (tid, qid, val) => set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
-window.castVote = (tid, did, val) => set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/${did}`), val);
-window.setSacrifice = (tid) => set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/sacrifice`), true);
+window.submitAns = (tid, qid, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val); };
+window.castVote = (tid, did, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/${did}`), val); };
+window.setSacrifice = (tid) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/sacrifice`), true); };
 
 function renderHost() {
-  document.getElementById('rollbackBtn').textContent = `롤백 (남은 ${state.mg1History.length}/2)`;
+  document.getElementById('rollbackBtn').textContent = `롤백 (${state.mg1History.length}/2)`;
   document.getElementById('rollbackBtn').disabled = state.mg1History.length === 0;
 
   const teams = Object.values(state.teams);
