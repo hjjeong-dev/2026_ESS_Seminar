@@ -204,7 +204,8 @@ let isHost = false;
 let hostSlideMode = false;
 let select1SavedToast = '';
 let lastTimerDone = false;
-let editingQuizKey = ''; // "teamId_qId" when user clicked 수정
+let editingQuizKey = '';
+let isTypingQuiz = false;
 let myName = localStorage.getItem('ess_name') || '';
 let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 
@@ -219,6 +220,12 @@ function countCorrectForTeam(tid) {
     if (ok) c++;
   }
   return c;
+}
+
+function safeRenderPlayer() {
+  const active = document.activeElement;
+  if (state.phase === 'quiz1' && active && active.id === 'qInput' && isTypingQuiz) return;
+  renderPlayer();
 }
 
 function applyHostVisibility() {
@@ -277,7 +284,7 @@ onValue(roomRef, (snap) => {
   document.getElementById('connBadge').className = 'badge ok';
   document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
   document.getElementById('roomBadge').textContent = `접속 ${Object.keys(state.presence).length}명 · ${ROOM}`;
-  renderPlayer();
+  safeRenderPlayer();
   if (isHost) renderHost();
 });
 
@@ -294,6 +301,7 @@ setInterval(() => {
     lastTimerDone = doneNow;
     if (state.phase === 'quiz1') {
       editingQuizKey = '';
+      isTypingQuiz = false;
       renderPlayer();
       if (isHost) renderHost();
     }
@@ -301,23 +309,31 @@ setInterval(() => {
 }, 250);
 
 window.setPhase = (phase) => update(roomRef, { phase });
+
 window.stepSlide = (delta) => {
   if (!isHost) return;
   const curKey = state.phase === 'observe' ? 'observe10' : state.phase;
+
   if (curKey === 'quiz1') {
-    if (delta > 0 && state.qIndex < MG1_QUESTIONS.length - 1) {
-      startQuizQuestion(state.qIndex + 1);
+    if (delta > 0) {
+      if (state.qIndex < MG1_QUESTIONS.length - 1) startQuizQuestion(state.qIndex + 1);
+      else setPhase('score_mid');
       return;
     }
-    if (delta < 0 && state.qIndex > 0) {
-      startQuizQuestion(state.qIndex - 1);
+    if (delta < 0) {
+      if (state.qIndex > 0) startQuizQuestion(state.qIndex - 1);
+      else setPhase('observe10');
       return;
     }
   }
+
   const idx = SLIDE_ORDER.indexOf(curKey);
   const nextIdx = Math.min(SLIDE_ORDER.length - 1, Math.max(0, (idx < 0 ? 0 : idx) + delta));
   const target = SLIDE_ORDER[nextIdx];
-  if (curKey === 'select1' && delta > 0) { update(roomRef, { select1Locked: true, phase: target }); return; }
+  if (curKey === 'select1' && delta > 0) {
+    update(roomRef, { select1Locked: true, phase: target });
+    return;
+  }
   if (target === 'observe10') startObserve10();
   else if (target === 'quiz1') startQuizQuestion(0);
   else setPhase(target);
@@ -327,6 +343,7 @@ window.startObserve10 = () => { lastTimerDone = false; update(roomRef, { phase:'
 window.startQuizQuestion = (idx) => {
   lastTimerDone = false;
   editingQuizKey = '';
+  isTypingQuiz = false;
   update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 });
 };
 window.toggleSelect1Lock = () => update(roomRef, { select1Locked: !state.select1Locked });
@@ -348,28 +365,33 @@ window.registerName = async () => {
   renderPlayer();
 };
 
-// 팀원 누구나 제출·수정 가능 (동기화)
 window.submitQuizAnswer = async (tid, qid) => {
   if (isHost) return;
-  const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
-  if (isTimerDone) return;
+  if (!state.timerEnd || Date.now() >= state.timerEnd) return;
   const val = (document.getElementById('qInput')?.value || '').trim();
   if (!val) return alert('답안을 입력해 주세요.');
-  await set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
+  isTypingQuiz = false;
   editingQuizKey = '';
+  await set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
   renderPlayer();
 };
 
 window.enableQuizEdit = (tid, qid) => {
-  const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
-  if (isTimerDone) return;
+  if (!state.timerEnd || Date.now() >= state.timerEnd) return;
   editingQuizKey = `${tid}_${qid}`;
+  isTypingQuiz = true;
   renderPlayer();
-  setTimeout(() => document.getElementById('qInput')?.focus(), 0);
+  const inp = document.getElementById('qInput');
+  if (inp) {
+    inp.focus();
+    inp.onfocus = () => { isTypingQuiz = true; };
+    inp.onblur = () => { isTypingQuiz = false; };
+  }
 };
 
 window.cancelQuizEdit = () => {
   editingQuizKey = '';
+  isTypingQuiz = false;
   renderPlayer();
 };
 
@@ -724,7 +746,7 @@ function renderPlayer() {
       if (!isTimerDone) {
         if (!saved || isEditing) {
           bodyHtml = `<div class="row">
-            <input id="qInput" value="${isEditing ? saved : ''}" placeholder="단답형 정답 입력" />
+            <input id="qInput" value="${isEditing ? saved : ''}" placeholder="단답형 정답 입력" onfocus="window.__qFocus(true)" onblur="window.__qFocus(false)" />
             <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button>
             ${isEditing ? `<button onclick="cancelQuizEdit()">취소</button>` : ''}
           </div>
@@ -795,6 +817,8 @@ function renderPlayer() {
   el.innerHTML = renderLobbyHtml();
   renderSlideNav();
 }
+
+window.__qFocus = (v) => { isTypingQuiz = Boolean(v); };
 
 function renderHost() {
   document.querySelectorAll('[data-phase]').forEach(b => b.classList.toggle('pri', b.dataset.phase === state.phase));
