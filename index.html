@@ -803,7 +803,7 @@ function renderPlayer() {
   if (!isHost && !myName && p === 'observe') { el.innerHTML = renderLobbyHtml(); renderSlideNav(); return; }
   if (p === 'lobby') { el.innerHTML = renderLobbyHtml(); renderSlideNav(); return; }
   if (p === 'intro_choice') { el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>승/패 결과에 따라 3인팀·개인팀 분배 및 선택 2-1~2-3이 진행됩니다.</p></div>`; renderSlideNav(); return; }
-  if (p === 'intro_mg1') { el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">10-Min Observation &amp; Q1~Q10</p><p>10분 관찰 후 Q1~Q10(문항당 1분)을 진행합니다. Q11은 선택 2-3 도전 개인 전용입니다.</p></div>`; renderSlideNav(); return; }
+  if (p === 'intro_mg1') { el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">10-Min Observation &amp; Q1~Q10</p><p>10분 관찰 후 Q1~Q10(문항당 1분)을 진행합니다. </p></div>`; renderSlideNav(); return; }
   if (p === 'select1') {
     const entries = Object.values(state.select1 || {});
     const totalPlayers = Object.keys(state.players || {}).length;
@@ -919,12 +919,12 @@ function renderPlayer() {
   if (p === 'rank_asc') {
     const ranked = getRankedIndividuals();
     const fmt = (n) => `${n >= 0 ? '+' : ''}${n}`;
-    el.innerHTML = `<h2>Part 1 개인별 총점 공개 (내림차순)</h2>` + (ranked.length
+    el.innerHTML = `<h2>Part 1 개인별 총점 공개 </h2>` + (ranked.length
       ? ranked.map((r, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${r.name}</b> <span class="mut">(${r.teamName})</span><div class="mut">기본 ${fmt(r.shared)} · 2-1 ${fmt(r.delta21)} · 2-2 ${fmt(r.delta22)} · 2-3 ${fmt(r.delta23)} · 보정 ${fmt(r.adj)}</div></div><div class="rank-score">${r.total}점</div></div>`).join('')
       : '<p class="mut">등록된 참가자가 없습니다.</p>');
     renderSlideNav(); return;
   }
-  if (p === 'to_mg2') { el.innerHTML = `<div class="hero"><h1>Part 1 종료 · 다음 파트로 이동</h1><button class="pri" onclick="location.href='./quiz.html'">다음 파트 열기</button></div>`; renderSlideNav(); return; }
+  if (p === 'to_mg2') { el.innerHTML = `<div class="hero"><h1>Part 1 종료 · 다음 파트로 이동</h1><button class="pri" onclick="location.href='./game2.html'">다음 파트 열기</button></div>`; renderSlideNav(); return; }
   el.innerHTML = renderLobbyHtml(); renderSlideNav();
 }
 
