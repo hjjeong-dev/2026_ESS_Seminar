@@ -11,7 +11,7 @@
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:220px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:240px}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
     button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
@@ -60,6 +60,7 @@
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h3 style="margin:0">진행자 보드 (인증 완료 · 참가자 조작 잠금)</h3>
       <div class="row">
+        <button class="warn" onclick="setPhase('lobby')">1. 대기(등록)로 복귀</button>
         <button class="pri" onclick="setPhase('intro_choice')">게임 시작하기</button>
         <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
       </div>
@@ -136,8 +137,9 @@ localStorage.setItem('ess_dev_id', DEVICE_ID);
 const PHASE_LABELS = {
   lobby:'1. 대기(등록)', intro_choice:'2. 양자택일 설명', intro_mg1:'3. MG1 설명',
   select1:'4. 선택1', team_board:'5. 팀 결성 화면', observe10:'6. 10분 관찰',
-  quiz1:'7. 퀴즈', score_mid:'8. 팀별 점수', choice2_1:'9. 선택 2-1',
-  choice2_2:'10. 선택 2-2', rank_asc:'11. 오름차순 공개', to_mg2:'12. 미니게임 2'
+  observe:'6. 10분 관찰', quiz1:'7. 퀴즈', score_mid:'8. 팀별 점수',
+  choice2_1:'9. 선택 2-1', choice2_2:'10. 선택 2-2', rank_asc:'11. 오름차순 공개',
+  to_mg2:'12. 미니게임 2'
 };
 
 const MG1_QUESTIONS = [
@@ -171,7 +173,7 @@ function applyHostVisibility() {
   if (!isHost) return;
   document.getElementById('hostCard').style.display = hostSlideMode ? 'none' : 'block';
   document.getElementById('playerCard').style.display = hostSlideMode ? 'block' : 'none';
-  if (hostSlideMode) renderPlayer();
+  renderPlayer();
 }
 window.toggleHostSlideView = () => { hostSlideMode = !hostSlideMode; applyHostVisibility(); };
 
@@ -221,7 +223,7 @@ onValue(roomRef, (snap) => {
   document.getElementById('connBadge').className = 'badge ok';
   document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
   document.getElementById('roomBadge').textContent = `접속 ${Object.keys(state.presence).length}명 · ${ROOM}`;
-  if (!isHost || hostSlideMode) renderPlayer();
+  renderPlayer();
   if (isHost) renderHost();
 });
 
@@ -335,21 +337,11 @@ window.applyChoice2 = async (roundKey) => {
   const d = snap.val() || {};
   const teams = JSON.parse(JSON.stringify(d.teams || {}));
   const winners = d.mg1Winners || [];
-  const votes = d.mg1Votes?.[roundKey] || {};
   await pushHistory(teams);
 
   for (const [tid, t] of Object.entries(teams)) {
     const isWin = winners.includes(tid);
-    if (isWin) {
-      if (t.mode === 'solo') t.baseScore = (t.baseScore || 0) + 7;
-      else {
-        const v = Object.values(votes[tid] || {});
-        const commit = v.filter(x => x === 'commit').length >= Math.ceil((t.members?.length || 3) / 2);
-        t.baseScore = (t.baseScore || 0) + (commit ? 7 : 7);
-      }
-    } else {
-      t.baseScore = (t.baseScore || 0) - 3;
-    }
+    t.baseScore = (t.baseScore || 0) + (isWin ? 7 : -3);
     t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
   }
   await update(roomRef, { teams });
@@ -379,6 +371,23 @@ function renderRosterHtml() {
   </div>`;
 }
 
+function renderLobbyHtml() {
+  const startBtn = `<button class="pri" ${isHost ? '' : 'disabled'} onclick="setPhase('intro_choice')">게임 시작하기</button>`;
+  return `
+    <div class="hero">
+      <h1>지구시스템 융합세미나 3부</h1>
+      <p class="en">Earth System Convergence Seminar — Part 3</p>
+      <div class="row" style="justify-content:center;margin-top:10px">${startBtn}</div>
+    </div>
+    <div class="reg-box">
+      <b>참가자 등록 (Registration)</b>
+      ${myName
+        ? `<p class="mut" style="margin:8px 0 0">등록 완료: <b>${myName}</b> (기기 고정)</p>`
+        : `<div class="row" style="margin-top:10px"><input id="playerNameInput" placeholder="이름 입력 (Name)" style="flex:1" /><button class="pri" onclick="registerName()">등록</button></div>`}
+    </div>
+    ${renderRosterHtml()}`;
+}
+
 function renderTeamBoardHtml() {
   const teams = Object.values(state.teams);
   const trios = teams.filter(t => t.mode === 'trio');
@@ -392,25 +401,13 @@ function renderTeamBoardHtml() {
 function renderPlayer() {
   const el = document.getElementById('playerStage');
   const p = state.phase;
-  if (p === 'lobby') {
-    const startBtn = `<button class="pri" ${isHost ? '' : 'disabled'} onclick="setPhase('intro_choice')">게임 시작하기</button>`;
-    el.innerHTML = `
-      <div class="hero">
-        <h1>지구시스템 융합세미나 3부</h1>
-        <p class="en">Earth System Convergence Seminar — Part 3</p>
-        <div class="row" style="justify-content:center;margin-top:10px">${startBtn}</div>
-      </div>
-      <div class="reg-box">
-        <b>참가자 등록 (Registration)</b>
-        ${myName
-          ? `<p class="mut" style="margin:8px 0 0">등록 완료: <b>${myName}</b> (기기 고정)</p>`
-          : `<div class="row" style="margin-top:10px"><input id="playerNameInput" placeholder="이름 입력 (Name)" style="flex:1" /><button class="pri" onclick="registerName()">등록</button></div>`}
-      </div>
-      ${renderRosterHtml()}`;
+  if (!isHost && !myName && p === 'observe') {
+    el.innerHTML = renderLobbyHtml();
     return;
   }
+  if (p === 'lobby') { el.innerHTML = renderLobbyHtml(); return; }
   if (p === 'intro_choice') {
-    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다. 이어서 Minigame 1 설명으로 넘어갑니다.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다.</p></div>`;
     return;
   }
   if (p === 'intro_mg1') {
@@ -419,18 +416,13 @@ function renderPlayer() {
   }
   if (p === 'select1') {
     const mine = state.select1[DEVICE_ID]?.choice;
-    el.innerHTML = `<div class="hero"><h1>선택 1: 개인팀 vs 3인팀</h1><p class="mut">원하는 참여 형태를 선택하세요.</p>
-      <div class="row" style="justify-content:center;margin-top:12px">
-        <button class="${mine==='solo'?'pri':''}" onclick="pickSelect1('solo')">1인팀</button>
-        <button class="${mine==='trio'?'pri':''}" onclick="pickSelect1('trio')">3인팀</button>
-      </div></div>`;
+    el.innerHTML = `<div class="hero"><h1>선택 1: 개인팀 vs 3인팀</h1><div class="row" style="justify-content:center;margin-top:12px">
+      <button class="${mine==='solo'?'pri':''}" onclick="pickSelect1('solo')">1인팀</button>
+      <button class="${mine==='trio'?'pri':''}" onclick="pickSelect1('trio')">3인팀</button></div></div>`;
     return;
   }
-  if (p === 'team_board') {
-    el.innerHTML = `<h2>팀 결성 화면</h2>` + renderTeamBoardHtml();
-    return;
-  }
-  if (p === 'observe10') {
+  if (p === 'team_board') { el.innerHTML = `<h2>팀 결성 화면</h2>` + renderTeamBoardHtml(); return; }
+  if (p === 'observe10' || p === 'observe') {
     el.innerHTML = `<div class="row" style="justify-content:space-between"><b>10분 관찰 타임</b><span id="liveTimer" class="timer">10:00</span></div>
       <img class="mem-img" src="./01_memory.png" alt="01_memory" style="margin-top:10px" />`;
     return;
@@ -457,8 +449,7 @@ function renderPlayer() {
     const roundKey = p === 'choice2_1' ? '2-1' : '2-2';
     const myTeam = findMyTeam();
     el.innerHTML = `<h2>선택 ${roundKey} — 상점/희생 배분</h2>` + (myTeam ? (myTeam.isWinner
-      ? `<div class="row"><button class="pri" onclick="set(ref(db,'rooms/${ROOM}/mg1Votes/${roundKey}/${myTeam.id}/${DEVICE_ID}'),'commit')">헌신</button>
-         <button class="warn" onclick="set(ref(db,'rooms/${ROOM}/mg1Votes/${roundKey}/${myTeam.id}/${DEVICE_ID}'),'take')">독식</button></div>`
+      ? `<div class="row"><button class="pri" onclick="pickSelect1('commit')">헌신</button><button class="warn" onclick="pickSelect1('take')">독식</button></div>`
       : `<p class="mut">하위권 팀 희생(-3점) 반영 대상입니다.</p>`) : '<p class="mut">팀 정보 대기 중</p>');
     return;
   }
@@ -469,9 +460,10 @@ function renderPlayer() {
     return;
   }
   if (p === 'to_mg2') {
-    el.innerHTML = `<div class="hero"><h1>Minigame 2로 이동합니다</h1><p class="mut">다음 게임 안내를 기다려 주세요.</p>
-      <button class="pri" onclick="location.href='./quiz.html'">Minigame 2 (quiz.html) 열기</button></div>`;
+    el.innerHTML = `<div class="hero"><h1>Minigame 2로 이동합니다</h1><button class="pri" onclick="location.href='./quiz.html'">Minigame 2 열기</button></div>`;
+    return;
   }
+  el.innerHTML = renderLobbyHtml();
 }
 
 function renderHost() {
@@ -503,6 +495,8 @@ function renderHost() {
     <td>${t.mg1Correct||0}</td><td>${t.baseScore||0}</td><td><b>${t.totalScore||0}</b></td>
   </tr>`).join('');
 }
+
+renderPlayer();
 </script>
 </body>
 </html>
