@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>2026 ESS Seminar — 미니게임 1</title>
   <style>
-    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; }
+    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
     .wrap{max-width:980px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -15,7 +15,8 @@
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
-    button.warn{background:#78350f;border-color:var(--warn)} button:disabled{opacity:.45;cursor:not-allowed}
+    button.warn{background:#78350f;border-color:var(--warn)} button.danger{background:#7f1d1d;border-color:var(--danger)}
+    button:disabled{opacity:.45;cursor:not-allowed}
     .mem-img{width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
     table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
     .q-item{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#0f162d}
@@ -39,6 +40,12 @@
   <!-- 참가자 화면 -->
   <div class="card" id="playerCard">
     <h3>참가자 화면</h3>
+    <div id="resetNotice" class="q-item" style="display:none">
+      <b>진행자가 전체 초기화했습니다.</b>
+      <div style="margin-top:8px">
+        <button class="pri" id="restartBtn">다시 시작</button>
+      </div>
+    </div>
     <div id="nameBox" class="row">
       <input id="playerNameInput" placeholder="이름 입력 (기기당 1회 고정)" />
       <button class="pri" id="saveNameBtn">등록</button>
@@ -52,6 +59,7 @@
     <h3>진행자 컨트롤 (미니게임 1 · 참가자 조작 잠금됨)</h3>
     <div class="row" style="margin-bottom:10px">
       <button class="pri" onclick="setPhase('lobby')">1. 대기</button>
+      <button id="resetAllBtn" class="danger" onclick="resetAllSeminar()">전체 초기화</button>
       <button onclick="setPhase('team_lock')">2. 팀/결과 고정</button>
       <button onclick="setPhase('observe')">3. 01_memory.png 관찰</button>
       <button onclick="setPhase('quiz')">4. 10문항 퀴즈</button>
@@ -101,16 +109,16 @@ const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? cry
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
 const MG1_QUESTIONS = [
-  { id:'q1', q:'서버실(Server Room) 안 인원 수는?', opts:['1명','2명','3명','4명'], ans:'2명' },
-  { id:'q2', q:'위성지구과학 연구실 첫 번째 모니터 앞 인물은?', opts:['선우','민재','지은','성진'], ans:'선우' },
-  { id:'q3', q:'세미나실 화면 옆에서 설명 중인 인물은?', opts:['Prof. Kim','Dr. Park','Chloe','Alex'], ans:'Dr. Park' },
-  { id:'q4', q:'위성 연구실 화이트보드 옆 클립보드 인물은?', opts:['Chloe','다운','지수','수빈'], ans:'Chloe' },
-  { id:'q5', q:'지구생태학 연구실 흰 가운 착석 인원은?', opts:['1명','2명','3명','4명'], ans:'2명' },
-  { id:'q6', q:'“지수”가 등장하는 두 방 조합은?', opts:['세미나실·지구생태 실험실','서버실·세미나실','위성·지구생태학','지구생태학·서버실'], ans:'세미나실·지구생태 실험실' },
-  { id:'q7', q:'지구생태 실험실 바닥 분리수거/쓰레기통 총 개수는?', opts:['2개','3개','4개','5개'], ans:'4개' },
-  { id:'q8', q:'세미나실 커피머신 옆 인물은?', opts:['도윤','자원','Alex','Sarah'], ans:'Alex' },
-  { id:'q9', q:'지구생태 실험실 전자저울 조작 인물은?', opts:['우진','Elena','다운','지수'], ans:'다운' },
-  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', opts:['없음','있다 / 1개','있다 / 2개','있다 / 3개'], ans:'있다 / 1개' }
+  { id:'q1', q:'서버실(Server Room) 안 인원 수는?', ans:'2명', aliases:['2','2명'] },
+  { id:'q2', q:'위성지구과학 연구실 첫 번째 모니터 앞 인물은?', ans:'선우', aliases:['선우','전우'] },
+  { id:'q3', q:'세미나실 화면 옆에서 설명 중인 인물은?', ans:'Dr. Park', aliases:['dr. park','dr park','박','파크'] },
+  { id:'q4', q:'위성 연구실 화이트보드 옆 클립보드 인물은?', ans:'Chloe', aliases:['chloe','클로이'] },
+  { id:'q5', q:'지구생태학 연구실 흰 가운 착석 인원은?', ans:'2명', aliases:['2','2명'] },
+  { id:'q6', q:'“지수”가 등장하는 두 방 조합은?', ans:'세미나실·지구생태 실험실', aliases:['세미나실 지구생태 실험실','세미나실, 지구생태 실험실','세미나실·실험실'] },
+  { id:'q7', q:'지구생태 실험실 바닥 분리수거/쓰레기통 총 개수는?', ans:'4개', aliases:['4','4개'] },
+  { id:'q8', q:'세미나실 커피머신 옆 인물은?', ans:'Alex', aliases:['alex','알렉스'] },
+  { id:'q9', q:'지구생태 실험실 전자저울 조작 인물은?', ans:'다운', aliases:['다운'] },
+  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', ans:'있다 / 1개', aliases:['있다 / 1개','있다/1개','있다 1개','1개'] }
 ];
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -118,14 +126,22 @@ const db = getDatabase(app);
 const roomRef = ref(db, `rooms/${ROOM}`);
 const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
-let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[], players:{}, presence:{} };
+let state = { phase:'lobby', teams:{}, answers:{}, votes:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0 };
 let isHost = false;
 let myName = localStorage.getItem('ess_name') || '';
+let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 
-if (myName) {
-  document.getElementById('nameBox').style.display = 'none';
-  document.getElementById('myInfo').textContent = `등록된 이름: ${myName} (기기 고정)`;
+function syncNameUI() {
+  if (myName) {
+    document.getElementById('nameBox').style.display = 'none';
+    document.getElementById('myInfo').textContent = `등록된 이름: ${myName} (기기 고정)`;
+  } else {
+    document.getElementById('nameBox').style.display = 'flex';
+    document.getElementById('playerNameInput').value = '';
+    document.getElementById('myInfo').textContent = '';
+  }
 }
+syncNameUI();
 
 function lockHostUI() {
   isHost = true;
@@ -142,8 +158,16 @@ document.getElementById('saveNameBtn').onclick = async () => {
   await set(ref(db, `rooms/${ROOM}/players/${DEVICE_ID}`), { name:v, at:Date.now() });
   localStorage.setItem('ess_name', v);
   myName = v;
-  document.getElementById('nameBox').style.display = 'none';
-  document.getElementById('myInfo').textContent = `등록된 이름: ${myName} (기기 고정)`;
+  document.getElementById('resetNotice').style.display = 'none';
+  syncNameUI();
+  renderPlayer();
+};
+
+document.getElementById('restartBtn').onclick = () => {
+  document.getElementById('resetNotice').style.display = 'none';
+  localStorage.removeItem('ess_name');
+  myName = '';
+  syncNameUI();
   renderPlayer();
 };
 
@@ -164,6 +188,7 @@ onValue(ref(db, '.info/connected'), async (snap) => {
 
 onValue(roomRef, (snap) => {
   const d = snap.val() || {};
+  const nextEpoch = Number(d.resetEpoch || 0);
   state = {
     phase: d.phase || 'lobby',
     teams: d.teams || {},
@@ -172,8 +197,19 @@ onValue(roomRef, (snap) => {
     mg1History: Array.isArray(d.mg1History) ? d.mg1History : [],
     winners: Array.isArray(d.mg1Winners) ? d.mg1Winners : [],
     players: d.players || {},
-    presence: d.presence || {}
+    presence: d.presence || {},
+    resetEpoch: nextEpoch
   };
+
+  if (!isHost && nextEpoch > 0 && nextEpoch !== seenResetEpoch) {
+    seenResetEpoch = nextEpoch;
+    localStorage.setItem('ess_reset_epoch', String(nextEpoch));
+    localStorage.removeItem('ess_name');
+    myName = '';
+    syncNameUI();
+    document.getElementById('resetNotice').style.display = 'block';
+  }
+
   const onlineCount = Object.keys(state.presence).length;
   document.getElementById('connBadge').textContent = '실시간 연결됨';
   document.getElementById('connBadge').className = 'badge ok';
@@ -192,6 +228,24 @@ window.setPhase = (phase) => update(roomRef, { phase });
 window.goQuizPage = async () => {
   await update(roomRef, { phase: 'quiz_page' });
   location.href = './quiz.html';
+};
+
+window.resetAllSeminar = async () => {
+  if (!confirm('저장된 팀, 점수, 투표, 참가자 등록을 모두 초기화하고 모바일 로그인도 리셋할까요?')) return;
+  const resetEpoch = Date.now();
+  await set(roomRef, {
+    phase: 'lobby',
+    resetEpoch,
+    teams: null,
+    players: null,
+    mg1Answers: null,
+    mg1Votes: null,
+    mg1History: null,
+    mg1Winners: null,
+    presence: state.presence || null
+  });
+  seenResetEpoch = resetEpoch;
+  localStorage.setItem('ess_reset_epoch', String(resetEpoch));
 };
 
 window.addTeam = async () => {
@@ -241,7 +295,6 @@ window.applyScores = async () => {
   const snap = await get(roomRef);
   const d = snap.val() || {};
   const teams = d.teams || {};
-  const votes = d.mg1Votes || {};
   const winners = d.mg1Winners || [];
   const hist = Array.isArray(d.mg1History) ? [...d.mg1History] : [];
 
@@ -251,11 +304,7 @@ window.applyScores = async () => {
   const nextTeams = JSON.parse(JSON.stringify(teams));
   for (const [tid, t] of Object.entries(nextTeams)) {
     const isWin = winners.includes(tid);
-    if (isWin) {
-      t.baseScore = (t.baseScore || 0) + 7;
-    } else {
-      t.baseScore = (t.baseScore || 0) - 3;
-    }
+    t.baseScore = (t.baseScore || 0) + (isWin ? 7 : -3);
     t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
   }
   await update(roomRef, { teams: nextTeams, mg1History: hist });
@@ -324,6 +373,7 @@ window.castVote = (tid, did, val) => { if (!isHost) set(ref(db, `rooms/${ROOM}/m
 window.setSacrifice = (tid) => { if (!isHost) set(ref(db, `rooms/${ROOM}/mg1Votes/${tid}/sacrifice`), true); };
 
 function renderHost() {
+  document.getElementById('resetAllBtn').disabled = state.phase !== 'lobby';
   document.getElementById('rollbackBtn').textContent = `롤백 (${state.mg1History.length}/2)`;
   document.getElementById('rollbackBtn').disabled = state.mg1History.length === 0;
 
