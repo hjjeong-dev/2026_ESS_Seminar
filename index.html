@@ -7,16 +7,17 @@
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1080px;margin:0 auto;padding:20px}
+    .wrap{max-width:1120px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:260px;position:relative}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+    input.mini{width:76px;padding:6px 8px}
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
-    button.warn{background:#78350f;border-color:var(--warn)} button.danger{background:#7f1d1d;border-color:var(--danger)}
+    button.warn{background:#78350f;border-color:#f59e0b} button.danger{background:#7f1d1d;border-color:#dc2626}
     button:disabled{opacity:.45;cursor:not-allowed}
     .mem-img{width:100%;max-height:460px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line)}
     .q-item{padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#0f162d}
@@ -87,13 +88,13 @@
       <button data-phase="score_mid" onclick="setPhase('score_mid')">8. 팀별 점수/상하위</button>
       <button data-phase="choice2_1" onclick="setPhase('choice2_1')">9. 선택 2-1</button>
       <button data-phase="choice2_2" onclick="setPhase('choice2_2')">10. 선택 2-2</button>
-      <button data-phase="rank_asc" onclick="setPhase('rank_asc')">11. 오름차순 공개</button>
+      <button data-phase="rank_asc" onclick="setPhase('rank_asc')">11. 개인 순위 공개</button>
       <button data-phase="to_mg2" onclick="setPhase('to_mg2')">12. 미니게임 2 전환</button>
       <button class="warn" id="rollbackBtn" onclick="rollbackMG1()">롤백 (0/2)</button>
     </div>
 
     <div class="q-item">
-      <b>선택1 마감 &amp; 잔여 인원 1인팀 규칙 (3인팀은 관리자 직접 편성)</b>
+      <b>선택1 마감 &amp; 잔여 인원 1인팀 규칙</b>
       <div class="row" style="margin-top:8px">
         <button id="lockSelect1Btn" onclick="toggleSelect1Lock()">선택1 마감/잠금</button>
         <button class="pri" onclick="autoSoloRemainder()">미배정 3명 미만 → 1인팀 일괄 등록</button>
@@ -107,16 +108,16 @@
     </div>
 
     <div class="q-item">
-      <b>참가자 중복 방지 팀 편성 (3인팀 / 1인팀)</b>
+      <b>참가자 중복 방지 팀 편성 (3인팀은 3인팀 선택자만 · 첫 번째 선택 = 팀장)</b>
       <div class="row" style="margin-top:8px">
         <input id="teamNameInput" placeholder="팀명 (예: 1팀)" style="width:120px" />
-        <select id="teamModeSelect">
+        <select id="teamModeSelect" onchange="renderTeamSelectors()">
           <option value="trio">3인팀</option>
           <option value="solo">1인팀</option>
         </select>
-        <select id="leaderSelect"></select>
-        <select id="m2Select"></select>
-        <select id="m3Select"></select>
+        <select id="leaderSelect" title="팀장 (첫 번째)"></select>
+        <select id="m2Select" title="팀원 2"></select>
+        <select id="m3Select" title="팀원 3"></select>
         <button class="pri" onclick="addTeamUnique()">팀 등록</button>
       </div>
       <div id="assignedHint" class="mut" style="margin-top:6px"></div>
@@ -124,17 +125,27 @@
 
     <div class="row" style="margin-bottom:10px">
       <button class="pri" onclick="gradeAllQuiz()">10문항 자동 채점 &amp; 상·하위 판별</button>
-      <button class="warn" onclick="applyChoice2('2-1')">선택 2-1 배분 반영</button>
-      <button class="warn" onclick="applyChoice2('2-2')">선택 2-2 배분 반영</button>
+      <button class="warn" onclick="applyChoice2()">선택 2-1/2-2 배분 반영</button>
+      <button class="pri" onclick="distributeToIndividuals()">팀 점수 → 개인 배분 확정</button>
     </div>
 
     <div id="tieBox" class="q-item" style="display:none"></div>
     <table>
       <thead>
-        <tr><th>상위 체크</th><th>팀</th><th>유형</th><th>팀장</th><th>멤버</th><th>정답수</th><th>보정/배분</th><th>총점</th></tr>
+        <tr><th>상위</th><th>팀</th><th>유형</th><th>팀장(1번)</th><th>멤버</th><th>정답</th><th>팀 총점 수기수정</th><th>저장</th></tr>
       </thead>
       <tbody id="teamTableBody"></tbody>
     </table>
+
+    <div class="q-item" style="margin-top:14px">
+      <b>개인별 점수 배분 &amp; 수기 보정 (3부 종료 후 순위 기준)</b>
+      <table style="margin-top:8px">
+        <thead>
+          <tr><th>순위</th><th>이름</th><th>소속팀</th><th>팀 배분점수</th><th>개인 보정</th><th>개인 총점</th><th>저장</th></tr>
+        </thead>
+        <tbody id="playerScoreBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -161,7 +172,7 @@ const PHASE_LABELS = {
   lobby:'1. 대기(등록)', intro_choice:'2. 양자택일 설명', intro_mg1:'3. MG1 설명',
   select1:'4. 선택1', team_board:'5. 팀 결성 화면', observe10:'6. 10분 관찰',
   observe:'6. 10분 관찰', quiz1:'7. 퀴즈', score_mid:'8. 팀별 점수',
-  choice2_1:'9. 선택 2-1', choice2_2:'10. 선택 2-2', rank_asc:'11. 오름차순 공개',
+  choice2_1:'9. 선택 2-1', choice2_2:'10. 선택 2-2', rank_asc:'11. 개인 순위 공개',
   to_mg2:'12. 미니게임 2'
 };
 
@@ -184,8 +195,8 @@ const roomRef = ref(db, `rooms/${ROOM}`);
 const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
 let state = {
-  phase:'lobby', qIndex:0, timerEnd:0, select1Locked:false, teams:{}, answers:{}, votes:{},
-  select1:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0
+  phase:'lobby', qIndex:0, timerEnd:0, select1Locked:false, teams:{}, individualScores:{},
+  answers:{}, votes:{}, select1:{}, mg1History:[], winners:[], players:{}, presence:{}, resetEpoch:0
 };
 let isHost = false;
 let hostSlideMode = false;
@@ -233,7 +244,8 @@ onValue(roomRef, (snap) => {
   state = {
     phase: d.phase || 'lobby', qIndex: Number(d.qIndex || 0), timerEnd: Number(d.timerEnd || 0),
     select1Locked: Boolean(d.select1Locked),
-    teams: d.teams || {}, answers: d.mg1Answers || {}, votes: d.mg1Votes || {},
+    teams: d.teams || {}, individualScores: d.individualScores || {},
+    answers: d.mg1Answers || {}, votes: d.mg1Votes || {},
     select1: d.select1 || {}, mg1History: Array.isArray(d.mg1History) ? d.mg1History : [],
     winners: Array.isArray(d.mg1Winners) ? d.mg1Winners : [],
     players: d.players || {}, presence: d.presence || {}, resetEpoch: nextEpoch
@@ -268,10 +280,7 @@ window.stepSlide = (delta) => {
   const idx = SLIDE_ORDER.indexOf(curKey);
   const nextIdx = Math.min(SLIDE_ORDER.length - 1, Math.max(0, (idx < 0 ? 0 : idx) + delta));
   const target = SLIDE_ORDER[nextIdx];
-  if (curKey === 'select1' && delta > 0) {
-    update(roomRef, { select1Locked: true, phase: target });
-    return;
-  }
+  if (curKey === 'select1' && delta > 0) { update(roomRef, { select1Locked: true, phase: target }); return; }
   if (target === 'observe10') startObserve10();
   else if (target === 'quiz1') startQuizQuestion(0);
   else setPhase(target);
@@ -320,6 +329,31 @@ function getAssignedNames() {
   return used;
 }
 
+window.renderTeamSelectors = () => {
+  const mode = document.getElementById('teamModeSelect').value;
+  const players = Object.values(state.players || {}).map(p => p.name);
+  const used = getAssignedNames();
+  const avail = players.filter(n => !used.has(n));
+
+  const trioChoices = Object.values(state.select1 || {})
+    .filter(e => e.choice === 'trio')
+    .map(e => e.name)
+    .filter(n => players.includes(n) && !used.has(n));
+
+  const pool = mode === 'trio' ? [...new Set(trioChoices)] : avail;
+  const opts = ['<option value="">선택</option>', ...pool.map(n => `<option value="${n}">${n}</option>`)].join('');
+  ['leaderSelect', 'm2Select', 'm3Select'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = opts;
+    if (mode === 'solo' && id !== 'leaderSelect') el.style.display = 'none';
+    else el.style.display = 'inline-block';
+  });
+  document.getElementById('assignedHint').textContent =
+    mode === 'trio'
+      ? `3인팀 선택자 후보 ${pool.length}명 (1번=팀장) · 전체 미배정 ${avail.length}명`
+      : `배정 완료 ${used.size}명 / 미배정 ${avail.length}명`;
+};
+
 window.autoSoloRemainder = async () => {
   const players = Object.values(state.players || {}).map(p => p.name);
   const used = getAssignedNames();
@@ -345,7 +379,7 @@ window.addTeamUnique = async () => {
   const m3 = document.getElementById('m3Select').value;
   if (!name || !leader) return;
   const members = mode === 'solo' ? [leader] : [...new Set([leader, m2, m3].filter(Boolean))];
-  if (mode === 'trio' && members.length < 3) return alert('3인팀은 중복 없이 3명을 선택하세요.');
+  if (mode === 'trio' && members.length < 3) return alert('3인팀은 3인팀 선택자 중 중복 없이 3명을 고르세요.');
   const used = getAssignedNames();
   if (members.some(m => used.has(m))) return alert('이미 다른 팀에 배정된 참가자가 있습니다.');
   const id = 't_' + Date.now();
@@ -408,11 +442,50 @@ window.applyChoice2 = async () => {
   await update(roomRef, { teams });
 };
 
+window.saveManualTeamScore = async (tid) => {
+  const val = Number(document.getElementById(`teamScore_${tid}`)?.value ?? 0);
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const teams = JSON.parse(JSON.stringify(d.teams || {}));
+  if (!teams[tid]) return;
+  await pushHistory(teams);
+  teams[tid].totalScore = val;
+  await update(roomRef, { teams });
+};
+
 window.rollbackMG1 = async () => {
   const hist = Array.isArray(state.mg1History) ? [...state.mg1History] : [];
   if (!hist.length) return alert('롤백 이력이 없습니다.');
   const prev = hist.pop();
   await update(roomRef, { teams: prev, mg1History: hist });
+};
+
+window.distributeToIndividuals = async () => {
+  const players = Object.values(state.players || {}).map(p => p.name);
+  const teams = Object.values(state.teams || {});
+  const nextIndiv = JSON.parse(JSON.stringify(state.individualScores || {}));
+
+  for (const name of players) {
+    const team = teams.find(t => (t.members || []).includes(name) || t.leader === name);
+    const cnt = Math.max(1, team?.members?.length || 1);
+    const shared = team ? Number(((team.totalScore || 0) / cnt).toFixed(1)) : 0;
+    const adj = Number(nextIndiv[name]?.adj || 0);
+    nextIndiv[name] = {
+      name,
+      teamName: team?.name || '미배정',
+      shared,
+      adj,
+      total: Number((shared + adj).toFixed(1))
+    };
+  }
+  await update(roomRef, { individualScores: nextIndiv });
+};
+
+window.saveManualPlayerScore = async (name) => {
+  const adj = Number(document.getElementById(`pAdj_${encodeURIComponent(name)}`)?.value ?? 0);
+  const cur = state.individualScores?.[name] || { name, teamName:'미배정', shared:0, adj:0, total:0 };
+  const total = Number(((cur.shared || 0) + adj).toFixed(1));
+  await set(ref(db, `rooms/${ROOM}/individualScores/${encodeURIComponent(name)}`), { ...cur, adj, total });
 };
 
 function findMyTeam() {
@@ -433,9 +506,7 @@ function renderRosterHtml() {
 }
 
 function renderLobbyHtml() {
-  const startBtn = isHost
-    ? `<button class="pri" onclick="setPhase('intro_choice')">게임 시작하기</button>`
-    : '';
+  const startBtn = isHost ? `<button class="pri" onclick="setPhase('intro_choice')">게임 시작하기</button>` : '';
   return `
     <div class="hero">
       <h1>지구시스템 융합세미나 3부</h1>
@@ -455,14 +526,10 @@ function renderTeamBoardHtml() {
   const teams = Object.values(state.teams);
   const trios = teams.filter(t => t.mode === 'trio');
   const solos = teams.filter(t => t.mode === 'solo');
-  const players = Object.values(state.players || {}).map(p => p.name);
-  const used = getAssignedNames();
-  const rem = players.filter(n => !used.has(n));
   return `<div class="grid2">
-    <div class="q-item"><b>3인팀 (${trios.length})</b>${trios.map((t, i) => `<div>${i+1}. ${t.name} — ${(t.members||[]).join(', ')} (팀장: ${t.leader})</div>`).join('') || '<p class="mut">진행자 보드에서 편성 대기</p>'}</div>
+    <div class="q-item"><b>3인팀 (${trios.length})</b>${trios.map((t, i) => `<div>${i+1}. ${t.name} — <b>팀장 ${t.leader}</b>, ${(t.members||[]).join(', ')}</div>`).join('') || '<p class="mut">진행자 보드에서 편성 대기</p>'}</div>
     <div class="q-item"><b>1인팀 (${solos.length})</b>${solos.map((t, i) => `<div>${i+1}. ${t.name} — ${t.leader}</div>`).join('') || '<p class="mut">진행자 보드에서 편성 대기</p>'}</div>
-  </div>
-  ${rem.length ? `<p class="mut">미배정 인원 (${rem.length}명): ${rem.join(', ')}${rem.length < 3 ? ' · 3명 미만 1인팀 전환 대상' : ''}</p>` : ''}`;
+  </div>`;
 }
 
 function renderSlideNav() {
@@ -545,9 +612,14 @@ function renderPlayer() {
     renderSlideNav(); return;
   }
   if (p === 'rank_asc') {
-    const teams = Object.values(state.teams).sort((a, b) => (a.totalScore || 0) - (b.totalScore || 0));
-    el.innerHTML = `<h2>현재 점수 공개 (오름차순)</h2>` + teams.map((t, i) =>
-      `<div class="q-item">${i+1}위. <b>${t.name}</b> (${(t.members||[]).join(', ')}) — ${t.totalScore || 0}점</div>`).join('');
+    const indivList = Object.values(state.individualScores || {});
+    const ranked = indivList.length
+      ? indivList.sort((a, b) => (a.total || 0) - (b.total || 0))
+      : Object.values(state.teams).sort((a, b) => (a.totalScore || 0) - (b.totalScore || 0)).map(t => ({
+          name: t.name, teamName: t.mode, total: t.totalScore || 0
+        }));
+    el.innerHTML = `<h2>개인별 점수 공개 (오름차순)</h2>` + ranked.map((r, i) =>
+      `<div class="q-item">${i+1}위. <b>${r.name}</b> <span class="mut">(${r.teamName || ''})</span> — <b>${r.total ?? 0}점</b></div>`).join('');
     renderSlideNav(); return;
   }
   if (p === 'to_mg2') {
@@ -574,14 +646,12 @@ function renderHost() {
   const used = getAssignedNames();
   const avail = players.filter(n => !used.has(n));
   document.getElementById('select1Summary').textContent =
-    `선택 참여 ${entries.length}/${players.length}명 (1인팀 ${soloCnt} · 3인팀 ${trioCnt}) · 잔여 미배정 ${avail.length}명${avail.length > 0 && avail.length < 3 ? ' → 1인팀 전환 권장' : ''}`;
+    `선택 참여 ${entries.length}/${players.length}명 (1인팀 ${soloCnt} · 3인팀 ${trioCnt}) · 잔여 미배정 ${avail.length}명`;
 
   document.getElementById('qNavButtons').innerHTML = MG1_QUESTIONS.map((_, i) =>
     `<button class="${state.phase==='quiz1'&&state.qIndex===i?'pri':''}" onclick="startQuizQuestion(${i})">Q${i+1}</button>`).join('');
 
-  const opts = ['<option value="">선택</option>', ...avail.map(n => `<option value="${n}">${n}</option>`)].join('');
-  ['leaderSelect', 'm2Select', 'm3Select'].forEach(id => { document.getElementById(id).innerHTML = opts; });
-  document.getElementById('assignedHint').textContent = `배정 완료 ${used.size}명 / 미배정 ${avail.length}명`;
+  renderTeamSelectors();
 
   const teams = Object.values(state.teams);
   const maxC = teams.length ? Math.max(...teams.map(t => t.mg1Correct || 0)) : 0;
@@ -593,8 +663,20 @@ function renderHost() {
   document.getElementById('teamTableBody').innerHTML = teams.map(t => `<tr>
     <td><input type="checkbox" ${state.winners.includes(t.id)?'checked':''} onchange="toggleWinnerCheck('${t.id}',this.checked)" /></td>
     <td>${t.name}</td><td>${t.mode}</td><td>${t.leader}</td><td>${(t.members||[]).join(', ')}</td>
-    <td>${t.mg1Correct||0}</td><td>${t.baseScore||0}</td><td><b>${t.totalScore||0}</b></td>
+    <td>${t.mg1Correct||0}</td>
+    <td><input id="teamScore_${t.id}" class="mini" type="number" step="0.5" value="${t.totalScore ?? 0}" /></td>
+    <td><button onclick="saveManualTeamScore('${t.id}')">반영</button></td>
   </tr>`).join('');
+
+  const indivSorted = Object.values(state.individualScores || {}).sort((a, b) => (a.total || 0) - (b.total || 0));
+  document.getElementById('playerScoreBody').innerHTML = indivSorted.length
+    ? indivSorted.map((r, i) => `<tr>
+        <td>${i+1}</td><td>${r.name}</td><td>${r.teamName}</td><td>${r.shared ?? 0}</td>
+        <td><input id="pAdj_${encodeURIComponent(r.name)}" class="mini" type="number" step="0.5" value="${r.adj ?? 0}" /></td>
+        <td><b>${r.total ?? 0}</b></td>
+        <td><button onclick="saveManualPlayerScore('${r.name.replace(/'/g, "\\'")}')">반영</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="7" class="mut">아직 개인 배분 전입니다. 위 <b>팀 점수 → 개인 배분 확정</b>을 눌러주세요.</td></tr>`;
 }
 
 renderPlayer();
