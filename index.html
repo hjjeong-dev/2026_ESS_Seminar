@@ -7,7 +7,7 @@
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1120px;margin:0 auto;padding:20px}
+    .wrap{max-width:1140px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
@@ -103,7 +103,7 @@
     </div>
 
     <div class="q-item">
-      <b>퀴즈 문항 제어 (1문제당 1분)</b>
+      <b>퀴즈 문항 제어 (1문제당 1분 · 총 11문항)</b>
       <div class="row" id="qNavButtons" style="margin-top:8px"></div>
     </div>
 
@@ -124,8 +124,9 @@
     </div>
 
     <div class="row" style="margin-bottom:10px">
-      <button class="pri" onclick="gradeAllQuiz()">10문항 자동 채점 &amp; 상·하위 판별</button>
-      <button class="warn" onclick="applyChoice2()">선택 2-1/2-2 배분 반영</button>
+      <button class="pri" onclick="gradeAllQuiz()">11문항 자동 채점 &amp; 점수 반영</button>
+      <button class="warn" onclick="applyDevilsPlanChoice('2-1')">선택 2-1 분배 반영 (+7/-4)</button>
+      <button class="warn" onclick="applyDevilsPlanChoice('2-2')">선택 2-2 분배 반영 (+7/-4)</button>
       <button class="pri" onclick="distributeToIndividuals()">팀 점수 → 개인 배분 확정</button>
     </div>
 
@@ -138,7 +139,7 @@
     </table>
 
     <div class="q-item" style="margin-top:14px">
-      <b>개인별 점수 배분 &amp; 수기 보정 (3부 종료 후 순위 기준)</b>
+      <b>개인별 점수 배분 &amp; 수기 보정 (승리 다수결 독식/헌신 · 패배 팀장 희생 반영)</b>
       <table style="margin-top:8px">
         <thead>
           <tr><th>순위</th><th>이름</th><th>소속팀</th><th>팀 배분점수</th><th>개인 보정</th><th>개인 총점</th><th>저장</th></tr>
@@ -186,7 +187,8 @@ const MG1_QUESTIONS = [
   { id:'q7', q:'지구생태 실험실 바닥 분리수거/쓰레기통 총 개수는?', ans:'4개', aliases:['4','4개'] },
   { id:'q8', q:'세미나실 커피머신 옆 인물은?', ans:'Alex', aliases:['alex','알렉스'] },
   { id:'q9', q:'지구생태 실험실 전자저울 조작 인물은?', ans:'다운', aliases:['다운'] },
-  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', ans:'있다 / 1개', aliases:['있다 / 1개','있다/1개','1개'] }
+  { id:'q10', q:'지구생태학-서버실 사이 복도 상자 운반 여부/개수는?', ans:'있다 / 1개', aliases:['있다 / 1개','있다/1개','1개'] },
+  { id:'q11', q:'지구생태 실험실 안쪽(전자저울·분리수거 쪽)에서 흰 가운을 입고 있는 연구원 중, 그림에서 “지수”와 다른 방에 있는 인물은 누구인가요?', ans:'다운', aliases:['다운','전자저울 다운'] }
 ];
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -201,8 +203,11 @@ let state = {
 let isHost = false;
 let hostSlideMode = false;
 let select1SavedToast = '';
+let lastTimerDone = false;
 let myName = localStorage.getItem('ess_name') || '';
 let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
+
+const pKey = (name) => encodeURIComponent(String(name || '').trim());
 
 function applyHostVisibility() {
   if (!isHost) return;
@@ -266,11 +271,17 @@ onValue(roomRef, (snap) => {
 
 setInterval(() => {
   const el = document.getElementById('liveTimer');
-  if (!el || !state.timerEnd) return;
-  const rem = Math.max(0, Math.ceil((state.timerEnd - Date.now()) / 1000));
-  const m = String(Math.floor(rem / 60)).padStart(2, '0');
-  const s = String(rem % 60).padStart(2, '0');
-  el.textContent = `${m}:${s}`;
+  const rem = state.timerEnd ? Math.max(0, Math.ceil((state.timerEnd - Date.now()) / 1000)) : 0;
+  if (el && state.timerEnd) {
+    const m = String(Math.floor(rem / 60)).padStart(2, '0');
+    const s = String(rem % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+  }
+  const doneNow = Boolean(state.timerEnd && rem === 0);
+  if (doneNow !== lastTimerDone) {
+    lastTimerDone = doneNow;
+    if (state.phase === 'quiz1') renderPlayer();
+  }
 }, 250);
 
 window.setPhase = (phase) => update(roomRef, { phase });
@@ -286,8 +297,8 @@ window.stepSlide = (delta) => {
   else setPhase(target);
 };
 
-window.startObserve10 = () => update(roomRef, { phase:'observe10', timerEnd: Date.now() + 10 * 60 * 1000 });
-window.startQuizQuestion = (idx) => update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 });
+window.startObserve10 = () => { lastTimerDone = false; update(roomRef, { phase:'observe10', timerEnd: Date.now() + 10 * 60 * 1000 }); };
+window.startQuizQuestion = (idx) => { lastTimerDone = false; update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000 }); };
 window.toggleSelect1Lock = () => update(roomRef, { select1Locked: !state.select1Locked });
 
 window.resetAllSeminar = async () => {
@@ -308,15 +319,30 @@ window.registerName = async () => {
 };
 
 window.submitQuizAnswer = async (tid, qid) => {
-  if (isHost) return;
+  const myTeam = findMyTeam();
+  if (isHost || !myTeam || myTeam.leader !== myName) return;
   const val = (document.getElementById('qInput')?.value || '').trim();
   await set(ref(db, `rooms/${ROOM}/mg1Answers/${tid}/${qid}`), val);
+  renderPlayer();
 };
 
 window.pickSelect1 = async (choice) => {
   if (isHost || !myName || state.select1Locked) return;
   await set(ref(db, `rooms/${ROOM}/select1/${DEVICE_ID}`), { name:myName, choice, at:Date.now() });
   select1SavedToast = `선택 완료 (${choice === 'solo' ? '1인팀' : '3인팀'})`;
+  renderPlayer();
+};
+
+window.castWinnerVote = async (roundKey, tid, choice) => {
+  if (isHost || !myName) return;
+  await set(ref(db, `rooms/${ROOM}/mg1Votes/${roundKey}/${tid}/${DEVICE_ID}`), { name:myName, choice });
+  renderPlayer();
+};
+
+window.castLoserSacrifice = async (roundKey, tid, sacrifice) => {
+  const myTeam = findMyTeam();
+  if (isHost || !myTeam || myTeam.leader !== myName) return;
+  await set(ref(db, `rooms/${ROOM}/mg1Votes/${roundKey}/${tid}/leaderSacrifice`), sacrifice);
   renderPlayer();
 };
 
@@ -334,19 +360,16 @@ window.renderTeamSelectors = () => {
   const players = Object.values(state.players || {}).map(p => p.name);
   const used = getAssignedNames();
   const avail = players.filter(n => !used.has(n));
-
   const trioChoices = Object.values(state.select1 || {})
     .filter(e => e.choice === 'trio')
     .map(e => e.name)
     .filter(n => players.includes(n) && !used.has(n));
-
   const pool = mode === 'trio' ? [...new Set(trioChoices)] : avail;
   const opts = ['<option value="">선택</option>', ...pool.map(n => `<option value="${n}">${n}</option>`)].join('');
   ['leaderSelect', 'm2Select', 'm3Select'].forEach(id => {
     const el = document.getElementById(id);
     el.innerHTML = opts;
-    if (mode === 'solo' && id !== 'leaderSelect') el.style.display = 'none';
-    else el.style.display = 'inline-block';
+    el.style.display = (mode === 'solo' && id !== 'leaderSelect') ? 'none' : 'inline-block';
   });
   document.getElementById('assignedHint').textContent =
     mode === 'trio'
@@ -392,8 +415,8 @@ window.addTeamUnique = async () => {
 const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 window.gradeAllQuiz = async () => {
   const updates = {};
-  const list = [];
-  for (const [tid] of Object.entries(state.teams)) {
+  const scores = [];
+  for (const [tid, t] of Object.entries(state.teams)) {
     const ansMap = state.answers[tid] || {};
     let c = 0;
     for (const q of MG1_QUESTIONS) {
@@ -401,10 +424,11 @@ window.gradeAllQuiz = async () => {
       if (ok) c++;
     }
     updates[`teams/${tid}/mg1Correct`] = c;
-    list.push({ tid, c });
+    updates[`teams/${tid}/totalScore`] = (t.baseScore || 0) + c;
+    scores.push({ tid, c });
   }
-  const maxC = list.length ? Math.max(...list.map(x => x.c)) : 0;
-  const tops = list.filter(x => x.c === maxC).map(x => x.tid);
+  const maxC = scores.length ? Math.max(...scores.map(x => x.c)) : 0;
+  const tops = scores.filter(x => x.c === maxC).map(x => x.tid);
   const winners = tops.length === 1 ? tops : state.winners;
   for (const tid of Object.keys(state.teams)) updates[`teams/${tid}/isWinner`] = winners.includes(tid);
   updates.mg1Winners = winners;
@@ -420,26 +444,74 @@ window.toggleWinnerCheck = async (tid, checked) => {
   await update(roomRef, updates);
 };
 
-async function pushHistory(teams) {
+async function pushHistory(teams, individualScores) {
   const hist = Array.isArray(state.mg1History) ? [...state.mg1History] : [];
-  hist.push(JSON.parse(JSON.stringify(teams)));
+  hist.push({
+    teams: JSON.parse(JSON.stringify(teams)),
+    individualScores: JSON.parse(JSON.stringify(individualScores || {}))
+  });
   if (hist.length > 2) hist.shift();
   await update(roomRef, { mg1History: hist });
 }
 
-window.applyChoice2 = async () => {
+window.applyDevilsPlanChoice = async (roundKey) => {
   const snap = await get(roomRef);
   const d = snap.val() || {};
   const teams = JSON.parse(JSON.stringify(d.teams || {}));
   const winners = d.mg1Winners || [];
-  await pushHistory(teams);
+  const votesByTeam = d.mg1Votes?.[roundKey] || {};
+  const nextIndiv = JSON.parse(JSON.stringify(d.individualScores || {}));
+  await pushHistory(teams, nextIndiv);
 
   for (const [tid, t] of Object.entries(teams)) {
     const isWin = winners.includes(tid);
-    t.baseScore = (t.baseScore || 0) + (isWin ? 7 : -3);
-    t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
+    const members = t.members?.length ? t.members : [t.leader];
+    const leader = t.leader || members[0];
+    const teamVotes = votesByTeam[tid] || {};
+
+    if (isWin) {
+      t.baseScore = (t.baseScore || 0) + 7;
+      t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
+      const ballotVals = Object.entries(teamVotes)
+        .filter(([k]) => k !== 'leaderSacrifice')
+        .map(([, v]) => v?.choice || v);
+      const commitCnt = ballotVals.filter(v => v === 'commit').length;
+      const takeCnt = ballotVals.filter(v => v === 'take').length;
+      const mode = commitCnt >= takeCnt ? 'commit' : 'take';
+
+      if (mode === 'take') {
+        const key = pKey(leader);
+        const cur = nextIndiv[key] || { name:leader, teamName:t.name, shared:0, adj:0, total:0 };
+        cur.adj = Number(((cur.adj || 0) + 7).toFixed(1));
+        cur.total = Number(((cur.shared || 0) + cur.adj).toFixed(1));
+        nextIndiv[key] = cur;
+      } else {
+        const others = members.filter(m => m !== leader);
+        const targets = others.length ? others : [leader];
+        const share = Number((7 / targets.length).toFixed(1));
+        targets.forEach(m => {
+          const key = pKey(m);
+          const cur = nextIndiv[key] || { name:m, teamName:t.name, shared:0, adj:0, total:0 };
+          cur.adj = Number(((cur.adj || 0) + share).toFixed(1));
+          cur.total = Number(((cur.shared || 0) + cur.adj).toFixed(1));
+          nextIndiv[key] = cur;
+        });
+      }
+    } else {
+      t.baseScore = (t.baseScore || 0) - 4;
+      t.totalScore = (t.baseScore || 0) + (t.mg1Correct || 0);
+      const sacrificed = Boolean(teamVotes.leaderSacrifice);
+      const targets = sacrificed ? [leader] : members;
+      targets.forEach(m => {
+        const key = pKey(m);
+        const cur = nextIndiv[key] || { name:m, teamName:t.name, shared:0, adj:0, total:0 };
+        cur.adj = Number(((cur.adj || 0) - 4).toFixed(1));
+        cur.total = Number(((cur.shared || 0) + cur.adj).toFixed(1));
+        nextIndiv[key] = cur;
+      });
+    }
   }
-  await update(roomRef, { teams });
+  await update(roomRef, { teams, individualScores: nextIndiv });
 };
 
 window.saveManualTeamScore = async (tid) => {
@@ -448,7 +520,7 @@ window.saveManualTeamScore = async (tid) => {
   const d = snap.val() || {};
   const teams = JSON.parse(JSON.stringify(d.teams || {}));
   if (!teams[tid]) return;
-  await pushHistory(teams);
+  await pushHistory(teams, d.individualScores || {});
   teams[tid].totalScore = val;
   await update(roomRef, { teams });
 };
@@ -457,7 +529,11 @@ window.rollbackMG1 = async () => {
   const hist = Array.isArray(state.mg1History) ? [...state.mg1History] : [];
   if (!hist.length) return alert('롤백 이력이 없습니다.');
   const prev = hist.pop();
-  await update(roomRef, { teams: prev, mg1History: hist });
+  await update(roomRef, {
+    teams: prev.teams || {},
+    individualScores: prev.individualScores || {},
+    mg1History: hist
+  });
 };
 
 window.distributeToIndividuals = async () => {
@@ -466,11 +542,12 @@ window.distributeToIndividuals = async () => {
   const nextIndiv = JSON.parse(JSON.stringify(state.individualScores || {}));
 
   for (const name of players) {
+    const key = pKey(name);
     const team = teams.find(t => (t.members || []).includes(name) || t.leader === name);
     const cnt = Math.max(1, team?.members?.length || 1);
     const shared = team ? Number(((team.totalScore || 0) / cnt).toFixed(1)) : 0;
-    const adj = Number(nextIndiv[name]?.adj || 0);
-    nextIndiv[name] = {
+    const adj = Number(nextIndiv[key]?.adj || 0);
+    nextIndiv[key] = {
       name,
       teamName: team?.name || '미배정',
       shared,
@@ -481,11 +558,11 @@ window.distributeToIndividuals = async () => {
   await update(roomRef, { individualScores: nextIndiv });
 };
 
-window.saveManualPlayerScore = async (name) => {
-  const adj = Number(document.getElementById(`pAdj_${encodeURIComponent(name)}`)?.value ?? 0);
-  const cur = state.individualScores?.[name] || { name, teamName:'미배정', shared:0, adj:0, total:0 };
+window.saveManualPlayerScore = async (key) => {
+  const adj = Number(document.getElementById(`pAdj_${key}`)?.value ?? 0);
+  const cur = state.individualScores?.[key] || { name:decodeURIComponent(key), teamName:'미배정', shared:0, adj:0, total:0 };
   const total = Number(((cur.shared || 0) + adj).toFixed(1));
-  await set(ref(db, `rooms/${ROOM}/individualScores/${encodeURIComponent(name)}`), { ...cur, adj, total });
+  await set(ref(db, `rooms/${ROOM}/individualScores/${key}`), { ...cur, adj, total });
 };
 
 function findMyTeam() {
@@ -550,11 +627,11 @@ function renderPlayer() {
   if (!isHost && !myName && p === 'observe') { el.innerHTML = renderLobbyHtml(); renderSlideNav(); return; }
   if (p === 'lobby') { el.innerHTML = renderLobbyHtml(); renderSlideNav(); return; }
   if (p === 'intro_choice') {
-    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득해야 하는 게임입니다.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>양자택일 설명</h1><p class="en">Binary Choice Rules</p><p>&lt;양자택일&gt;은 2개의 선택지 중 하나를 선택하여 최대한 많은 승점을 획득하는 게임입니다. 승리 팀(7점)은 다수결, 패배 팀(-4점)은 대표자(팀장) 결정으로 분배됩니다.</p></div>`;
     renderSlideNav(); return;
   }
   if (p === 'intro_mg1') {
-    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">Observation &amp; 10-Question Recall</p><p>제시된 그림 속 인원·이름·소품·배치를 기억한 뒤, 10문항 퀴즈(문항당 1분)를 풀어 주세요.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>Minigame 1 설명</h1><p class="en">Observation &amp; 11-Question Recall</p><p>제시된 그림을 10분간 관찰한 뒤, 팀장 1명이 11문항(문항당 1분) 답안을 제출합니다. 정답/오답은 타이머 00:00 이후 공개됩니다.</p></div>`;
     renderSlideNav(); return;
   }
   if (p === 'select1') {
@@ -589,26 +666,56 @@ function renderPlayer() {
     const myTeam = findMyTeam();
     const q = MG1_QUESTIONS[state.qIndex] || MG1_QUESTIONS[0];
     const saved = myTeam ? (state.answers[myTeam.id]?.[q.id] || '') : '';
-    const isCorrect = saved ? [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(saved)) : null;
-    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / 10</b><span id="liveTimer" class="timer">01:00</span></div>
-      <div class="q-item" style="margin-top:10px"><h3>${q.q}</h3>
-      ${myTeam ? `<div class="row"><input id="qInput" value="${saved}" placeholder="정답 입력" />
-        <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button></div>
-        ${isCorrect === null ? '' : `<p class="${isCorrect?'ok-txt':'bad-txt'}">${isCorrect?'정답입니다!':'오답입니다.'}</p>`}` : '<p class="mut">팀 배정 대기 중</p>'}</div>`;
+    const isCorrect = saved ? [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(saved)) : false;
+    const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
+    const isLeader = Boolean(myTeam && myTeam.leader === myName);
+
+    let bodyHtml = '<p class="mut">팀 배정 대기 중</p>';
+    if (myTeam) {
+      if (!isLeader) {
+        bodyHtml = `<p class="mut">팀장 <b>${myTeam.leader}</b>님이 답안을 작성 중입니다. 잠시만 기다려 주세요.</p>`;
+      } else if (!isTimerDone) {
+        bodyHtml = saved
+          ? `<p class="ok-txt">답안 제출 완료 (${saved}) — 타이머가 00:00이 되면 정답/오답이 공개됩니다.</p>`
+          : `<div class="row"><input id="qInput" placeholder="단답형 정답 입력" />
+               <button class="pri" onclick="submitQuizAnswer('${myTeam.id}','${q.id}')">제출</button></div>`;
+      } else {
+        bodyHtml = saved
+          ? `<p class="${isCorrect?'ok-txt':'bad-txt'}">제출 답안: ${saved} → ${isCorrect?'정답!':'오답!'}</p>`
+          : `<p class="bad-txt">미제출 (오답 처리)</p>`;
+      }
+    }
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / ${MG1_QUESTIONS.length}</b><span id="liveTimer" class="timer">01:00</span></div>
+      <div class="q-item" style="margin-top:10px"><h3>${q.q}</h3>${bodyHtml}</div>`;
     renderSlideNav(); return;
   }
   if (p === 'score_mid') {
     const teams = Object.values(state.teams).sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
     el.innerHTML = `<h2>팀별 점수 &amp; 상위/하위권</h2>` + teams.map((t, i) =>
-      `<div class="q-item"><b>${i+1}. ${t.name}</b> — ${t.totalScore || 0}점 (${t.isWinner ? '상위권' : '하위권'})</div>`).join('');
+      `<div class="q-item"><b>${i+1}. ${t.name}</b> — ${t.totalScore || 0}점 (${t.isWinner ? '상위권 · 7점 분배' : '하위권 · -4점 분배'})</div>`).join('');
     renderSlideNav(); return;
   }
   if (p === 'choice2_1' || p === 'choice2_2') {
     const roundKey = p === 'choice2_1' ? '2-1' : '2-2';
     const myTeam = findMyTeam();
-    el.innerHTML = `<h2>선택 ${roundKey} — 상점/희생 배분</h2>` + (myTeam ? (myTeam.isWinner
-      ? `<div class="row"><button class="pri" onclick="pickSelect1('commit')">헌신</button><button class="warn" onclick="pickSelect1('take')">독식</button></div>`
-      : `<p class="mut">하위권 팀 희생(-3점) 반영 대상입니다.</p>`) : '<p class="mut">팀 정보 대기 중</p>');
+    if (!myTeam) { el.innerHTML = `<h2>선택 ${roundKey}</h2><p class="mut">팀 정보 대기 중</p>`; renderSlideNav(); return; }
+    if (myTeam.isWinner) {
+      const mine = state.votes?.[roundKey]?.[myTeam.id]?.[DEVICE_ID]?.choice || '';
+      el.innerHTML = `<h2>선택 ${roundKey} — 승리 팀(7점) 다수결</h2>
+        <p class="mut">독식: 팀장 7점 · 헌신: 팀원 분배</p>
+        <div class="row"><button class="${mine==='take'?'warn':'pri'}" onclick="castWinnerVote('${roundKey}','${myTeam.id}','take')">독식</button>
+        <button class="${mine==='commit'?'pri':''}" onclick="castWinnerVote('${roundKey}','${myTeam.id}','commit')">헌신</button></div>
+        ${mine ? `<p class="ok-txt" style="margin-top:8px">투표 완료: ${mine === 'take' ? '독식' : '헌신'}</p>` : ''}`;
+    } else {
+      const isLeader = myTeam.leader === myName;
+      const sac = state.votes?.[roundKey]?.[myTeam.id]?.leaderSacrifice;
+      el.innerHTML = `<h2>선택 ${roundKey} — 패배 팀(-4점) 대표자 단독 결정</h2>
+        ${isLeader
+          ? `<div class="row"><button class="warn" onclick="castLoserSacrifice('${roundKey}','${myTeam.id}',true)">희생 (팀장 -4점, 팀원 회피)</button>
+               <button onclick="castLoserSacrifice('${roundKey}','${myTeam.id}',false)">일반 감점 (전원 -4점)</button></div>`
+          : `<p class="mut">대표자(<b>${myTeam.leader}</b>) 단독 결정을 기다리는 중입니다.</p>`}
+        ${sac !== undefined ? `<p class="ok-txt" style="margin-top:8px">결정됨: ${sac ? '팀장 희생' : '전원 감점'}</p>` : ''}`;
+    }
     renderSlideNav(); return;
   }
   if (p === 'rank_asc') {
@@ -668,13 +775,16 @@ function renderHost() {
     <td><button onclick="saveManualTeamScore('${t.id}')">반영</button></td>
   </tr>`).join('');
 
-  const indivSorted = Object.values(state.individualScores || {}).sort((a, b) => (a.total || 0) - (b.total || 0));
+  const indivSorted = Object.entries(state.individualScores || {})
+    .map(([key, val]) => ({ key, ...val }))
+    .sort((a, b) => (a.total || 0) - (b.total || 0));
+
   document.getElementById('playerScoreBody').innerHTML = indivSorted.length
     ? indivSorted.map((r, i) => `<tr>
         <td>${i+1}</td><td>${r.name}</td><td>${r.teamName}</td><td>${r.shared ?? 0}</td>
-        <td><input id="pAdj_${encodeURIComponent(r.name)}" class="mini" type="number" step="0.5" value="${r.adj ?? 0}" /></td>
+        <td><input id="pAdj_${r.key}" class="mini" type="number" step="0.5" value="${r.adj ?? 0}" /></td>
         <td><b>${r.total ?? 0}</b></td>
-        <td><button onclick="saveManualPlayerScore('${r.name.replace(/'/g, "\\'")}')">반영</button></td>
+        <td><button onclick="saveManualPlayerScore('${r.key}')">반영</button></td>
       </tr>`).join('')
     : `<tr><td colspan="7" class="mut">아직 개인 배분 전입니다. 위 <b>팀 점수 → 개인 배분 확정</b>을 눌러주세요.</td></tr>`;
 }
