@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>지구시스템과학 융합연구 세미나 3부</title>
+  <title>지구시스템 융합세미나 3부</title>
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
@@ -24,9 +24,9 @@
     .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .roster-chip{padding:6px 11px;border-radius:999px;background:#0d1428;border:1px solid var(--line);font-size:13px}
     .hero{text-align:center;padding:16px 8px 20px}
-    .hero h1{margin:0 0 6px;font-size:36px;line-height:1.2}
-    .hero .en{font-size:17px;color:#93c5fd;font-weight:600;margin:0 0 10px}
-    .reg-box{max-width:520px;margin:0 auto 16px;padding:16px;border-radius:12px;background:#0f162d;border:1px solid var(--line)}
+    .hero h1{margin:0 0 6px;font-size:38px;line-height:1.15}
+    .hero .en{font-size:17px;color:#93c5fd;font-weight:600;margin:0 0 12px}
+    .reg-box{max-width:560px;margin:0 auto 16px;padding:16px;border-radius:12px;background:#0f162d;border:1px solid var(--line)}
     .timer{font-size:32px;font-weight:800;letter-spacing:1px;color:#93c5fd}
     .ok-txt{color:#86efac;font-weight:700} .bad-txt{color:#fca5a5;font-weight:700}
     table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
@@ -37,7 +37,7 @@
   <div class="top">
     <div class="row">
       <span id="connBadge" class="badge">연결 중...</span>
-      <span id="phaseBadge" class="badge">단계: 1. 대기</span>
+      <span id="phaseBadge" class="badge">단계: 1. 대기(등록)</span>
       <span id="roomBadge" class="badge">접속 0명</span>
     </div>
     <div class="row" id="hostAuthBox">
@@ -52,13 +52,7 @@
       <b>진행자가 전체 초기화했습니다.</b>
       <div style="margin-top:8px"><button class="pri" id="restartBtn">다시 시작</button></div>
     </div>
-    <div id="playerStage">
-      <div class="hero">
-        <h1>지구시스템 융합세미나 3부</h1>
-        <p class="en">Earth System Convergence Seminar — Part 3</p>
-        <p class="mut">화면 연결을 기다리는 중입니다.</p>
-      </div>
-    </div>
+    <div id="playerStage"></div>
   </div>
 
   <!-- 진행자 보드 -->
@@ -66,7 +60,7 @@
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h3 style="margin:0">진행자 보드 (인증 완료 · 참가자 조작 잠금)</h3>
       <div class="row">
-        <button class="pri" onclick="setPhase('intro_choice')">세미나 시작 → 양자택일 설명</button>
+        <button class="pri" onclick="setPhase('intro_choice')">게임 시작하기</button>
         <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
       </div>
     </div>
@@ -110,7 +104,7 @@
     </div>
 
     <div class="row" style="margin-bottom:10px">
-      <button class="pri" onclick="gradeAllQuiz()">10문항 자동 채점 & 상·하위 판별</button>
+      <button class="pri" onclick="gradeAllQuiz()">10문항 자동 채점 &amp; 상·하위 판별</button>
       <button class="warn" onclick="applyChoice2('2-1')">선택 2-1 배분 반영</button>
       <button class="warn" onclick="applyChoice2('2-2')">선택 2-2 배분 반영</button>
     </div>
@@ -374,9 +368,15 @@ function findMyTeam() {
 
 function renderRosterHtml() {
   const list = Object.values(state.players || {}).sort((a, b) => (a.at || 0) - (b.at || 0));
-  return `<div class="q-item"><b>등록된 참가자 목록 (Registered Participants: ${list.length}명)</b><div class="roster">${
-    list.length ? list.map((p, i) => `<span class="roster-chip">${i + 1}. ${p.name}</span>`).join('') : '<span class="mut">아직 등록자가 없습니다.</span>'
-  }</div></div>`;
+  return `<div class="q-item">
+    <div class="row" style="justify-content:space-between">
+      <b>등록된 참가자 목록 (Registration)</b>
+      <span class="badge ok">등록 ${list.length}명</span>
+    </div>
+    <div class="roster">${
+      list.length ? list.map((p, i) => `<span class="roster-chip">${i + 1}. ${p.name}</span>`).join('') : '<span class="mut">아직 등록자가 없습니다.</span>'
+    }</div>
+  </div>`;
 }
 
 function renderTeamBoardHtml() {
@@ -393,20 +393,18 @@ function renderPlayer() {
   const el = document.getElementById('playerStage');
   const p = state.phase;
   if (p === 'lobby') {
-    const startControl = isHost
-      ? `<div style="margin-top:14px"><button class="pri" onclick="setPhase('intro_choice')">진행자 시작 → 다음 게임 설명 슬라이드</button></div>`
-      : `<p class="mut" style="margin-top:12px">진행자 인증 및 시작 신호를 기다려 주세요.</p>`;
+    const startBtn = `<button class="pri" ${isHost ? '' : 'disabled'} onclick="setPhase('intro_choice')">게임 시작하기</button>`;
     el.innerHTML = `
       <div class="hero">
         <h1>지구시스템 융합세미나 3부</h1>
         <p class="en">Earth System Convergence Seminar — Part 3</p>
-        ${startControl}
+        <div class="row" style="justify-content:center;margin-top:10px">${startBtn}</div>
       </div>
       <div class="reg-box">
         <b>참가자 등록 (Registration)</b>
         ${myName
           ? `<p class="mut" style="margin:8px 0 0">등록 완료: <b>${myName}</b> (기기 고정)</p>`
-          : `<div class="row" style="margin-top:10px"><input id="playerNameInput" placeholder="이름 입력 (Name)" style="flex:1" /><button class="pri" onclick="registerName()">등록 (Register)</button></div>`}
+          : `<div class="row" style="margin-top:10px"><input id="playerNameInput" placeholder="이름 입력 (Name)" style="flex:1" /><button class="pri" onclick="registerName()">등록</button></div>`}
       </div>
       ${renderRosterHtml()}`;
     return;
