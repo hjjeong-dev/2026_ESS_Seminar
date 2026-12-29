@@ -244,7 +244,7 @@ const MG1_QUESTIONS = [
   { id:'q6', q:'지구생태학 실험실(GEOECOLOGY LAB)에 있는 사람은 총 몇 명인가요?', qEn:'How many people are in the Geoecology Lab (GEOECOLOGY LAB)?', ans:'7명', aliases:['7명','7 명','7','seven','Seven','SEVEN'] },
   { id:'q7', q:'세미나실에서 두 손을 번쩍 들고 있는 사람의 이름은 무엇인가요?', qEn:'Who is raising both hands in the Seminar Room?', ans:'Seung Hwan', aliases:['이승환','승환','Seung Hwan','Seunghwan','seung hwan','seunghwan'] },
   { id:'q8', q:'지구생태학 연구실(Geoecology Office)의 토양 시료 선반 위에 적힌 글씨는 무엇인가요?', qEn:'What label is written above the soil sample shelves in the Geoecology Office?', ans:'Black Soil', aliases:['Black Soil','black soil','BLACK SOIL','블랙 소일','흑토'] },
-  { id:'q9', q:'승준이의 상의 색상은 무엇인가요?', qEn:"What color is Seung-jun's top/shirt?", ans:'파란색', aliases:['파란색','파랑','blue','Blue'] },
+  { id:'q9', q:'승준이의 상의 색상은 무엇인가요?', qEn:"What color is Seung Jun's top/shirt?", ans:'파란색', aliases:['파란색','파랑','blue','Blue'] },
   { id:'q10', q:'Dr. Lee는 본인 기준으로 어느 쪽 손을 들고 있나요? (인물 기준)', qEn:"Which hand is Dr. Lee raising? (from the person's own perspective)", ans:'오른쪽', aliases:['오른쪽','오른손','right','Right','right hand'] }
 ];
 
@@ -858,8 +858,8 @@ function renderPlayer() {
         <p>&lt;기억의 조각&gt;은 그림 안의 정보들을 기억해 문제를 풀어야 하는 게임입니다.</p>
         <p>게임이 시작되면 화면을 통해 다양한 정보가 담긴 그림이 <b>10분간</b> 공개됩니다.</p>
         <p>플레이어들은 그림을 보는 동안 <b>메모를 할 수 없습니다.</b></p>
-        <p>그림 공개가 끝나면 팀/개인별로 자유롭게 문제를 푼다.</p>
-        <p>문제가 한 개씩 공개되면 플레이어들은 문제를 푼다.</p>
+        <p>그림 공개가 끝나면 팀/개인별로 자유롭게 문제를 풉니다.</p>
+        <p>문제가 한 개씩 공개되면 플레이어들은 문제를 차례로 풀어야 합니다.</p>
         <p>그림과 관련해 총 <b>10개의 문제</b>가 제시되며, 뒤로 갈수록 난이도가 높아집니다.</p>
         <div class="en-block">
           <p><b>Fragments of Memory</b> is a game where players must recall information from an image to solve questions.</p>
@@ -903,7 +903,7 @@ function renderPlayer() {
       <p class="en">Get Ready — Fragments of Memory</p>
       <div class="rule-box">
         <p>관찰 중에는 메모를 자제해 주시고, 각 팀별로 인물, 사물 등을 자세히 관찰해 주세요.</p>
-        <p><b>다음</b>을 누르면 <b>10분 관찰 타이머</b>와 함께 그림(<code>01_memory.jpg</code>)이 공개됩니다.</p>
+        <p><b>다음</b>을 누르면 <b>10분 관찰 타이머</b>와 함께 그림이 공개됩니다.</p>
         <div class="en-block">
           <p>Please avoid taking notes during observation, and carefully observe the people, objects, and details for each team.</p>
           <p>Press <b>Next</b> to reveal <b>01_memory.jpg</b> and start the <b>10-minute observation timer</b>.</p>
@@ -922,7 +922,7 @@ function renderPlayer() {
     const saved = myTeam ? (state.answers[myTeam.id]?.[q.id] || '') : '';
     const ok = isMatch(q, saved);
     const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
-    const defaultTimerText = isTimerDone ? '00:00' : (getQuizSeconds(state.qIndex) === 90 ? '01:30' : '01:00');
+    const defaultTimerText = isTimerDone ? '00:00' : (getQuizSeconds(state.qIndex) === 90 ? '01:00' : '01:00');
     const editKey = myTeam ? `${myTeam.id}_${q.id}` : '';
     const isEditing = editingQuizKey === editKey;
     let bodyHtml = '<p class="mut">미등록 열람 모드입니다.<span class="en-sub">View-only mode (not registered).</span></p>';
