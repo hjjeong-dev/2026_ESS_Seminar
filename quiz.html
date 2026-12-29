@@ -31,8 +31,8 @@
     .timer{font-size:30px;font-weight:800;color:#93c5fd}
     .rank-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
     .rank-score{font-size:18px;font-weight:800;color:#93c5fd}
-    .spotlight{max-width:740px;margin:18px auto;padding:28px;border-radius:16px;background:#0f162d;border:2px solid var(--gold)}
-    .spotlight .big{font-size:40px;font-weight:900;color:#fde68a;margin:8px 0}
+    .spotlight{max-width:740px;margin:18px auto;padding:34px 28px;border-radius:16px;background:#0f162d;border:2px solid var(--gold)}
+    .spotlight .big{font-size:46px;font-weight:900;color:#fde68a;margin:10px 0}
     .slide-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
     .slide-nav-right{display:flex;gap:8px;margin-left:auto}
     table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
@@ -80,20 +80,16 @@
       <button data-phase="q_play" onclick="startQuestion(0)">5. 퀴즈 시작</button>
       <button data-phase="q_tallying" onclick="setPhase('q_tallying')">6. 점수 집계 중</button>
       <button data-phase="q_quiz_rank" onclick="setPhase('q_quiz_rank')">7. 3부 정답 순위</button>
-      <button data-phase="q_top_player" onclick="setPhase('q_top_player')">8. 최준 순위/1위</button>
-      <button data-phase="q_final" onclick="setPhase('q_final')">9. 전체 최종 순위</button>
-      <button data-phase="q_goodbye" onclick="setPhase('q_goodbye')">10. 마무리</button>
+      <button data-phase="q_winner_teaser" onclick="setPhase('q_winner_teaser')">8. 최종 1등은?</button>
+      <button data-phase="q_winner_reveal" onclick="setPhase('q_winner_reveal')">9. 1등 축하!</button>
+      <button data-phase="q_final" onclick="setPhase('q_final')">10. 최종 개인 순위</button>
+      <button data-phase="q_goodbye" onclick="setPhase('q_goodbye')">11. 마무리</button>
     </div>
 
     <div class="q-item">
       <b>문항 이동 &amp; 정답 키 (15문항 · 정답당 +1점 · 1분 후 자동 정답 공개)</b>
       <div class="row" id="qJumpButtons" style="margin-top:8px"></div>
       <div id="qAnswerKeyBox" class="mut" style="margin-top:8px"></div>
-      <div class="row" style="margin-top:10px">
-        <span class="mut">스포트라이트 대상 이름(기본: 최준):</span>
-        <input id="spotlightNameInput" value="최준" style="width:140px" />
-        <button onclick="saveSpotlightName()">적용</button>
-      </div>
     </div>
 
     <div class="q-item">
@@ -132,7 +128,6 @@ const HOST_CODE = '1234';
 const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
-// 4지선다 13문항 + O/X 2문항 (총 15문항)
 const QUIZ_QUESTIONS = [
   {
     id: 'q1', type: 'mc',
@@ -248,7 +243,7 @@ const QUIZ_QUESTIONS = [
 
 const SLIDE_ORDER = [
   'q_lobby', 'q_rules', 'q_choice5', 'q_choice5_result',
-  'q_play', 'q_tallying', 'q_quiz_rank', 'q_top_player', 'q_final', 'q_goodbye'
+  'q_play', 'q_tallying', 'q_quiz_rank', 'q_winner_teaser', 'q_winner_reveal', 'q_final', 'q_goodbye'
 ];
 
 const PHASE_LABELS = {
@@ -259,9 +254,10 @@ const PHASE_LABELS = {
   q_play: '5. 퀴즈 진행 / Quiz',
   q_tallying: '6. 점수 집계 중 / Tallying',
   q_quiz_rank: '7. 3부 정답 순위',
-  q_top_player: '8. 최준 순위/1위',
-  q_final: '9. 전체 최종 순위',
-  q_goodbye: '10. 마무리 / Goodbye'
+  q_winner_teaser: '8. 최종 1등은?',
+  q_winner_reveal: '9. 1등 축하!',
+  q_final: '10. 최종 개인 순위',
+  q_goodbye: '11. 마무리 / Goodbye'
 };
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -274,7 +270,6 @@ let state = {
   phase: 'q_lobby',
   qIndex: 0,
   timerEnd: 0,
-  spotlightName: '최준',
   answers: {},
   predictPicks: {},
   players: {},
@@ -322,7 +317,6 @@ onValue(roomRef, (snap) => {
     phase: q3.phase || 'q_lobby',
     qIndex: Number(q3.qIndex || 0),
     timerEnd: Number(q3.timerEnd || 0),
-    spotlightName: q3.spotlightName || '최준',
     answers: q3.answers || {},
     predictPicks: q3.predictPicks || {},
     players: d.players || {},
@@ -351,10 +345,6 @@ setInterval(() => {
 }, 250);
 
 window.setPhase = (phase) => update(qRef, { phase });
-window.saveSpotlightName = () => {
-  const v = (document.getElementById('spotlightNameInput')?.value || '').trim() || '최준';
-  update(qRef, { spotlightName: v });
-};
 window.startQuestion = (idx) => {
   const safeIdx = Math.max(0, Math.min(QUIZ_QUESTIONS.length - 1, idx));
   update(qRef, { phase: 'q_play', qIndex: safeIdx, timerEnd: Date.now() + 60 * 1000 });
@@ -579,22 +569,26 @@ function renderPlayer() {
     renderSlideNav(); return;
   }
 
-  if (p === 'q_top_player') {
+  if (p === 'q_winner_teaser') {
+    el.innerHTML = `<div class="hero">
+      <h1 style="font-size:48px">최종 1등은?</h1>
+      <p class="en" style="font-size:18px;margin-top:10px">Who is #1 Overall?</p>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'q_winner_reveal') {
     const rows = getFinalRows();
-    const targetName = (state.spotlightName || '최준').trim();
-    const targetIdx = rows.findIndex(r => r.name === targetName);
-    const target = targetIdx >= 0 ? rows[targetIdx] : null;
     const leader = rows[0] || null;
     el.innerHTML = `<div class="hero">
-      <h1>스포트라이트 · ${targetName} 순위</h1>
-      <p class="en">Spotlight Standing</p>
+      <h1 style="font-size:44px">축하합니다~!</h1>
+      <p class="en" style="font-size:17px">Congratulations to Our #1 Winner!</p>
       <div class="spotlight">
-        ${target
-          ? `<div class="mut">${target.name} 님의 최종 순위</div>
-             <div class="big">${targetIdx + 1}위 · ${target.total}점</div>
-             <div class="mut">3부 정답 ${target.q3}문제 · 선택 5 ${target.bonus >= 0 ? '+' : ''}${target.bonus}점</div>`
-          : `<div class="mut">명단에서 '${targetName}'을(를) 찾지 못했습니다.</div>`}
-        ${leader ? `<div class="ok-txt" style="margin-top:16px">현재 전체 1위: ${leader.name} (${leader.total}점)</div>` : ''}
+        ${leader
+          ? `<div class="mut">최종 1등 / 1st Place</div>
+             <div class="big">${leader.name}</div>
+             <div class="rank-score" style="font-size:24px">${leader.total}점</div>`
+          : `<div class="mut">점수 데이터가 없습니다.</div>`}
       </div>
     </div>`;
     renderSlideNav(); return;
