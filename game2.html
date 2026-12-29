@@ -101,6 +101,8 @@
       <button data-phase="g4_q1_q" onclick="setPhase('g4_q1_q')">G4 Q1</button><button data-phase="g4_q1_a" onclick="setPhase('g4_q1_a')">G4 A1</button>
       <button data-phase="g4_q2_q" onclick="setPhase('g4_q2_q')">G4 Q2</button><button data-phase="g4_q2_a" onclick="setPhase('g4_q2_a')">G4 A2</button>
       <button data-phase="g4_q3_q" onclick="setPhase('g4_q3_q')">G4 Q3</button><button data-phase="g4_q3_a" onclick="setPhase('g4_q3_a')">G4 A3</button>
+      <button data-phase="g4_q4_q" onclick="setPhase('g4_q4_q')">G4 Q4</button><button data-phase="g4_q4_a" onclick="setPhase('g4_q4_a')">G4 A4</button>
+      <button data-phase="g2_tallying" onclick="setPhase('g2_tallying')">점수 집계 중</button>
       <button data-phase="g2_tally" onclick="setPhase('g2_tally')">집계/팀순위</button>
       <button data-phase="g2_rank" onclick="setPhase('g2_rank')">최종 개인점수</button>
       <button data-phase="to_mg3" onclick="setPhase('to_mg3')">Game 3 이동</button>
@@ -129,7 +131,7 @@
             <th>G1 이모지(수동)</th>
             <th>G2 잰말(2점)</th>
             <th>G3 로고(1점/개)</th>
-            <th>G4 노래(1점/개)</th>
+            <th>G4 노래/가사(1점/개)</th>
             <th>팀 합계</th>
             <th>배분(5/3/1/0)</th>
           </tr>
@@ -193,12 +195,14 @@ const SLIDE_META = {
   g3_q5_q: { title:'Game 3 · Q5. 로고 맞추기 (문제) / Logo Quiz Q5 (Question)', img:'./03_5_1.jpg' },
   g3_q5_a: { title:'Game 3 · Q5. 로고 맞추기 (정답) / Logo Quiz Q5 (Answer)', img:'./03_5_2.jpg' },
 
-  g4_q1_q: { title:'Game 4 · Q1. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q1 (Lyrics)', img:'./04_1_1.jpg' },
-  g4_q1_a: { title:'Game 4 · Q1. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q1 (Answer)', img:'./04_1_2.jpg' },
-  g4_q2_q: { title:'Game 4 · Q2. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q2 (Lyrics)', img:'./04_2_1.jpg' },
-  g4_q2_a: { title:'Game 4 · Q2. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q2 (Answer)', img:'./04_2_2.jpg' },
-  g4_q3_q: { title:'Game 4 · Q3. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q3 (Lyrics)', img:'./04_3_1.jpg' },
-  g4_q3_a: { title:'Game 4 · Q3. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q3 (Answer)', img:'./04_3_2.jpg' }
+  g4_q1_q: { title:'Game 4 · Q1. 노래 제목 맞추기 (문제) / Song Quiz Q1 (Question)', img:'./04_1_1.jpg' },
+  g4_q1_a: { title:'Game 4 · Q1. 노래 제목 맞추기 (정답) / Song Quiz Q1 (Answer)', img:'./04_1_2.jpg' },
+  g4_q2_q: { title:'Game 4 · Q2. 노래 제목 맞추기 (문제) / Song Quiz Q2 (Question)', img:'./04_2_1.jpg' },
+  g4_q2_a: { title:'Game 4 · Q2. 노래 제목 맞추기 (정답) / Song Quiz Q2 (Answer)', img:'./04_2_2.jpg' },
+  g4_q3_q: { title:'Game 4 · Q3. 가사 맞추기 (문제) / Lyrics Quiz Q3 (Question)', img:'./04_3_1.jpg' },
+  g4_q3_a: { title:'Game 4 · Q3. 가사 맞추기 (정답) / Lyrics Quiz Q3 (Answer)', img:'./04_3_2.jpg' },
+  g4_q4_q: { title:'Game 4 · Q4. 가사 맞추기 (문제) / Lyrics Quiz Q4 (Question)', img:'./04_4_1.jpg' },
+  g4_q4_a: { title:'Game 4 · Q4. 가사 맞추기 (정답) / Lyrics Quiz Q4 (Answer)', img:'./04_4_2.jpg' }
 };
 
 const SLIDE_ORDER = [
@@ -210,8 +214,8 @@ const SLIDE_ORDER = [
   'g3_q1_q', 'g3_q1_a', 'g3_q2_q', 'g3_q2_a', 'g3_q2_who',
   'g3_q3_q', 'g3_q3_a', 'g3_q4_q', 'g3_q4_a', 'g3_q5_q', 'g3_q5_a',
   'g2_intro_song',
-  'g4_q1_q', 'g4_q1_a', 'g4_q2_q', 'g4_q2_a', 'g4_q3_q', 'g4_q3_a',
-  'g2_tally', 'g2_rank', 'to_mg3'
+  'g4_q1_q', 'g4_q1_a', 'g4_q2_q', 'g4_q2_a', 'g4_q3_q', 'g4_q3_a', 'g4_q4_q', 'g4_q4_a',
+  'g2_tallying', 'g2_tally', 'g2_rank', 'to_mg3'
 ];
 
 const PHASE_LABELS = {
@@ -225,8 +229,8 @@ const PHASE_LABELS = {
   g3_q1_q:'G3 Q1 문제', g3_q1_a:'G3 Q1 정답', g3_q2_q:'G3 Q2 문제', g3_q2_a:'G3 Q2 정답', g3_q2_who:'G3 Q2 출제자 양자택일',
   g3_q3_q:'G3 Q3 문제', g3_q3_a:'G3 Q3 정답', g3_q4_q:'G3 Q4 문제', g3_q4_a:'G3 Q4 정답', g3_q5_q:'G3 Q5 문제', g3_q5_a:'G3 Q5 정답',
   g2_intro_song:'Game 4 설명',
-  g4_q1_q:'G4 Q1 가사', g4_q1_a:'G4 Q1 정답', g4_q2_q:'G4 Q2 가사', g4_q2_a:'G4 Q2 정답', g4_q3_q:'G4 Q3 가사', g4_q3_a:'G4 Q3 정답',
-  g2_tally:'집계/팀순위', g2_rank:'최종 개인점수', to_mg3:'Game 3 이동'
+  g4_q1_q:'G4 Q1 문제', g4_q1_a:'G4 Q1 정답', g4_q2_q:'G4 Q2 문제', g4_q2_a:'G4 Q2 정답', g4_q3_q:'G4 Q3 문제', g4_q3_a:'G4 Q3 정답', g4_q4_q:'G4 Q4 문제', g4_q4_a:'G4 Q4 정답',
+  g2_tallying:'점수 집계 중', g2_tally:'집계/팀순위', g2_rank:'최종 개인점수', to_mg3:'Game 3 이동'
 };
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -644,14 +648,14 @@ function renderPlayer() {
 
   if (p === 'g2_intro_song') {
     el.innerHTML = `<div class="hero">
-      <h1>Game 4. 노래 제목 맞추기</h1>
-      <p class="en">Game 4: Guess the Song Title from Lyrics</p>
+      <h1>Game 4. 노래 제목/가사 맞추기</h1>
+      <p class="en">Game 4: Guess the Song Title or Lyrics</p>
       <div class="rule-box">
-        <p>화면에 보여지는 노래의 가사를 보고, 제목을 맞춰주세요~!</p>
-        <p>맞춘 노래당 팀 <b>1점</b>. (총 3문제 · 가사 슬라이드 → 제목 공개 슬라이드)</p>
+        <p>노래 제목이나 빈칸에 들어갈 가사를 맞춰주세요!</p>
+        <p>맞춘 노래당 팀 <b>1점</b>. (총 4문제 · Q1~Q2 노래 제목, Q3~Q4 가사)</p>
         <div class="en-block">
-          <p>Guess the song title from the lyrics shown on screen!</p>
-          <p><b>1 point</b> per song for the team. (3 questions · Lyrics → Answer)</p>
+          <p>Guess the song title or the lyrics that fill in the blank!</p>
+          <p><b>1 point</b> per song for the team. (4 questions total · Q1–Q2 titles, Q3–Q4 lyrics)</p>
         </div>
       </div>
     </div>`;
@@ -663,6 +667,15 @@ function renderPlayer() {
     el.innerHTML = `<div class="hero"><h2 style="margin:0 0 12px">${s.title}</h2>
       <img class="mem-img" src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
       <p class="mut" style="display:none;padding:40px 0;border:1px dashed var(--line);border-radius:10px">이미지 파일 준비 중 (<code>${s.img}</code>)</p>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_tallying') {
+    el.innerHTML = `<div class="hero">
+      <h1>점수 집계 중...</h1>
+      <p class="en">Tallying Team Scores...</p>
+      <p class="mut">Game 2 팀별 점수를 정리하고 있습니다.<span class="en-sub">Organizing team totals for Game 2.</span></p>
     </div>`;
     renderSlideNav(); return;
   }
@@ -708,7 +721,7 @@ function renderHost() {
     <td><input class="mini" type="number" step="0.5" value="${state.g1Scores[t.key] ?? 0}" onchange="saveG1Score('${t.key}', this.value)" /></td>
     <td><label><input type="checkbox" ${state.tongueWinners[t.key] ? 'checked' : ''} onchange="toggleTongueWinner('${t.key}', this.checked)" /> +2</label></td>
     <td><input class="mini" type="number" min="0" max="5" value="${state.logoCorrect[t.key] ?? 0}" onchange="saveLogoCorrect('${t.key}', this.value)" /></td>
-    <td><input class="mini" type="number" min="0" max="3" value="${state.songCorrect[t.key] ?? 0}" onchange="saveSongCorrect('${t.key}', this.value)" /></td>
+    <td><input class="mini" type="number" min="0" max="4" value="${state.songCorrect[t.key] ?? 0}" onchange="saveSongCorrect('${t.key}', this.value)" /></td>
     <td><b>${raw[t.key]}점</b></td>
     <td><span class="badge ok">+${dist[t.key]}점</span></td>
   </tr>`).join('');
