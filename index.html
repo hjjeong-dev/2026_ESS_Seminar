@@ -91,6 +91,7 @@
       <button data-phase="select1" onclick="setPhase('select1')">4. 선택1 (개인/팀) / Select 1</button>
       <button data-phase="team_forming" onclick="setPhase('team_forming')">5. 팀 결성 중 / Forming</button>
       <button data-phase="team_board" onclick="setPhase('team_board')">6. 팀 결성 화면 / Teams</button>
+      <button data-phase="prep_mg1" onclick="setPhase('prep_mg1')">6.5. 게임 준비 / Prep</button>
       <button data-phase="observe10" onclick="startObserve10()">7. 10분 타이머 시작 / Start 10m</button>
       <button data-phase="quiz1" onclick="startQuizQuestion(0)">8. 퀴즈 (Q1~Q10) / Quiz</button>
       <button data-phase="tallying" onclick="setPhase('tallying')">9. 점수 집계 중 / Tallying</button>
@@ -127,7 +128,7 @@
     </div>
 
     <div class="q-item">
-      <b>퀴즈 문항 제어 (본 퀴즈 Q1~Q10 · Q11은 선택 2-3 도전 개인 전용)<span class="en-sub">Quiz Control (Main Q1~Q10 · Q11 for Challenge Solo Only)</span></b>
+      <b>퀴즈 문항 제어 (Q1~Q5 1분 · Q6~Q10 1분30초 · Q11 도전 개인 전용)<span class="en-sub">Quiz Control (Q1~Q5 60s · Q6~Q10 90s · Q11 Challenge Solo Only)</span></b>
       <div class="row" id="qNavButtons" style="margin-top:8px"></div>
     </div>
 
@@ -209,7 +210,7 @@ localStorage.setItem('ess_dev_id', DEVICE_ID);
 
 const SLIDE_ORDER = [
   'lobby', 'intro_choice', 'intro_mg1', 'select1', 'team_forming', 'team_board',
-  'observe10', 'quiz1', 'tallying', 'score_mid', 'choice2_1', 'choice2_2',
+  'prep_mg1', 'observe10', 'quiz1', 'tallying', 'score_mid', 'choice2_1', 'choice2_2',
   'choice2_3', 'mg2_3_q11', 'rank_asc', 'to_mg2'
 ];
 
@@ -220,6 +221,7 @@ const PHASE_LABELS = {
   select1:'4. 선택1 / Select 1',
   team_forming:'5. 팀 결성 중 / Forming Teams',
   team_board:'6. 팀 결성 화면 / Team Board',
+  prep_mg1:'6.5. 게임 준비 / Prep MG1',
   observe10:'7. 10분 관찰 / 10-Min Observation',
   observe:'7. 10분 관찰 / 10-Min Observation',
   quiz1:'8. 퀴즈(Q1~Q10) / Quiz',
@@ -277,6 +279,7 @@ let seenResetEpoch = Number(localStorage.getItem('ess_reset_epoch') || '0');
 const pKey = (name) => encodeURIComponent(String(name || '').trim());
 const normAns = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const isMatch = (q, val) => Boolean(val) && [q.ans, ...(q.aliases || [])].map(normAns).includes(normAns(val));
+const getQuizSeconds = (idx) => (Number(idx) >= 5 ? 90 : 60);
 
 function countCorrectForTeam(tid) {
   const ansMap = state.answers[tid] || {};
@@ -438,7 +441,8 @@ window.stepSlide = async (delta) => {
 window.startObserve10 = () => { lastTimerDone = false; update(roomRef, { phase:'observe10', timerEnd: Date.now() + 10 * 60 * 1000 }); };
 window.startQuizQuestion = (idx) => {
   lastTimerDone = false; editingQuizKey = ''; isTypingQuiz = false;
-  update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + 60 * 1000, revealQuizResult: false });
+  const sec = getQuizSeconds(idx);
+  update(roomRef, { phase:'quiz1', qIndex: idx, timerEnd: Date.now() + sec * 1000, revealQuizResult: false });
 };
 window.startChallengeQ11 = () => {
   lastTimerDone = false; editingQuizKey = ''; isTypingQuiz = false;
@@ -887,8 +891,23 @@ function renderPlayer() {
     el.innerHTML = `<h2>팀 결성 화면<span class="en-sub">Team Board</span></h2>` + renderTeamBoardHtml();
     renderSlideNav(); return;
   }
+  if (p === 'prep_mg1') {
+    el.innerHTML = `<div class="hero">
+      <h1>게임 준비</h1>
+      <p class="en">Get Ready — Fragments of Memory</p>
+      <div class="rule-box">
+        <p>팀 편성이 완료되었습니다. <b>다음</b>을 누르면 <b>10분 관찰 타이머</b>와 함께 그림(<code>01_memory.jpg</code>)이 공개됩니다.</p>
+        <p>관찰 중에는 메모를 자제해 주시고, 팀별로 볼 구역(세미나실·연구실·서버실 등)을 미리 나눠 두세요.</p>
+        <div class="en-block">
+          <p>Teams are set. Press <b>Next</b> to reveal <b>01_memory.jpg</b> and start the <b>10-minute observation timer</b>.</p>
+          <p>Please avoid taking notes during observation and coordinate zones across your team.</p>
+        </div>
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
   if (p === 'observe10' || p === 'observe') {
-    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>10분 관찰 타임<span class="en-sub">10-Minute Observation Time</span></b><span id="liveTimer" class="timer">10:00</span></div><img class="mem-img" src="./01_memory.png" alt="01_memory" style="margin-top:10px" />`;
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>10분 관찰 타임<span class="en-sub">10-Minute Observation Time</span></b><span id="liveTimer" class="timer">10:00</span></div><img class="mem-img" src="./01_memory.jpg" alt="01_memory" style="margin-top:10px" />`;
     renderSlideNav(); return;
   }
   if (p === 'quiz1') {
@@ -897,6 +916,7 @@ function renderPlayer() {
     const saved = myTeam ? (state.answers[myTeam.id]?.[q.id] || '') : '';
     const ok = isMatch(q, saved);
     const isTimerDone = !state.timerEnd || Date.now() >= state.timerEnd;
+    const defaultTimerText = isTimerDone ? '00:00' : (getQuizSeconds(state.qIndex) === 90 ? '01:30' : '01:00');
     const editKey = myTeam ? `${myTeam.id}_${q.id}` : '';
     const isEditing = editingQuizKey === editKey;
     let bodyHtml = '<p class="mut">미등록 열람 모드입니다.<span class="en-sub">View-only mode (not registered).</span></p>';
@@ -923,7 +943,7 @@ function renderPlayer() {
           : `<p class="bad-txt">미제출 (정답: ${q.ans})<span class="en-sub">Not submitted (Answer: ${q.ans})</span></p>`;
       }
     }
-    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / ${MG1_QUESTIONS.length}<span class="en-sub">Question ${state.qIndex + 1} / ${MG1_QUESTIONS.length}</span></b><span id="liveTimer" class="timer">${isTimerDone ? '00:00' : '01:00'}</span></div><div class="q-item" style="margin-top:10px"><h3>${q.q}<span class="en-sub">${q.qEn}</span></h3>${bodyHtml}</div>`;
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>문제 ${state.qIndex + 1} / ${MG1_QUESTIONS.length} (${state.qIndex >= 5 ? '1분 30초' : '1분'})<span class="en-sub">Question ${state.qIndex + 1} / ${MG1_QUESTIONS.length}</span></b><span id="liveTimer" class="timer">${defaultTimerText}</span></div><div class="q-item" style="margin-top:10px"><h3>${q.q}<span class="en-sub">${q.qEn}</span></h3>${bodyHtml}</div>`;
     renderSlideNav(); return;
   }
   if (p === 'tallying') {
@@ -1054,7 +1074,7 @@ function renderHost() {
   document.getElementById('select1Summary').textContent = `선택 참여 ${entries.length}/${players.length}명 (1인팀 ${soloCnt} · 3인팀 ${trioCnt}) · 잔여 미배정 ${avail.length}명`;
 
   document.getElementById('qNavButtons').innerHTML = MG1_QUESTIONS.map((_, i) =>
-    `<button class="${state.phase==='quiz1'&&state.qIndex===i?'pri':''}" onclick="startQuizQuestion(${i})">Q${i+1}</button>`).join('') +
+    `<button class="${state.phase==='quiz1'&&state.qIndex===i?'pri':''}" onclick="startQuizQuestion(${i})">Q${i+1}(${i>=5?'90s':'60s'})</button>`).join('') +
     `<button class="${state.phase==='mg2_3_q11'?'warn':''}" onclick="startChallengeQ11()">Q11(도전/Challenge)</button>`;
 
   renderTeamSelectors();
