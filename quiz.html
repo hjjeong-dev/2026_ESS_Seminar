@@ -146,14 +146,14 @@ const QUIZ_QUESTIONS = [
     qKo: '이 사람은 누구일까요? (위성방)',
     qEn: 'Who is this person? (Satellite Geosciences Lab)',
     opts: ['김건호 (Keon Ho Kim)', '정한철 교수님 (Professor Hahn Chul Jung)', '최준혁 (Joon Hyuk Choi)', '김서진 (Seo Jin Kim)'],
-    ans: 2, qImg: './03_2_1.jpg', aImg: './03_2_2.jpg'
+    ans: 2, qImg: './05_2_1.jpg', aImg: './05_2_2.jpg'
   },
   {
     id: 'q3', type: 'mc',
     qKo: '이 사람은 누구일까요? (생태방)',
     qEn: 'Who is this person? (Geoecology Lab)',
     opts: ['이민철 (Mincheol Lee)', '신창 (Wang Xinchange)', '최이현 (Yihyun Choi)', '유하은 (Haeun Yoo)'],
-    ans: 3, qImg: './03_3_1.jpg', aImg: './03_3_2.jpg'
+    ans: 3, qImg: './05_3_1.jpg', aImg: './05_3_2.jpg'
   },
   {
     id: 'q4', type: 'mc',
@@ -167,7 +167,7 @@ const QUIZ_QUESTIONS = [
     qKo: '이 Landsat 위성영상에서 무엇이 변화했을까요?',
     qEn: 'What changed in this pair of Landsat images?',
     opts: ['Lake ice formation', 'Shrinking lake', 'Glacier retreat', 'Flooding'],
-    ans: 0, qImg: './03_5_1.jpg'
+    ans: 0, qImg: './05_5_1.jpg'
   },
   {
     id: 'q6', type: 'mc',
@@ -195,7 +195,7 @@ const QUIZ_QUESTIONS = [
     qKo: '이 위성의 이름은 무엇일까요?',
     qEn: 'What is the name of this satellite?',
     opts: ['SWOT', 'Sentinel-1', 'ALOS-2', 'NISAR'],
-    ans: 3, qImg: './03_9_1.jpg'
+    ans: 3, qImg: './05_9_1.jpg'
   },
   {
     id: 'q10', type: 'mc',
@@ -216,7 +216,7 @@ const QUIZ_QUESTIONS = [
     qKo: '어느 나라 습지일까요?',
     qEn: 'Which country is this wetland in?',
     opts: ['Korea', 'UK', 'US', 'Russia'],
-    ans: 0, qImg: './03_12_1.jpg'
+    ans: 0, qImg: './05_12_1.jpg'
   },
   {
     id: 'q13', type: 'mc',
@@ -480,9 +480,9 @@ function renderPlayer() {
       <h1>3부 규칙 안내</h1>
       <p class="en">Part 3 Rules · Individual Quiz</p>
       <div class="q-item" style="max-width:780px;margin:14px auto;text-align:left;line-height:1.7">
-        <p>• 4지선다 13문항 + O/X 2문항 (총 <b>${QUIZ_QUESTIONS.length}문항</b>): 문항당 <b>1분</b> 제한, 종료 시 정답 공개 · 정답당 <b>+1점</b></p>
-        <p>• 선택 5 (점수 예측): 8문제 이상 맞출 것 같다? 예측한다(성공 <b>+3점</b> / 실패 <b>-3점</b>), 안 한다(<b>0점</b>)</p>
-        <div class="en-sub" style="margin-top:8px">15 questions (1 min each, +1 pt/correct) · Choice 5 prediction: +3 / -3 (Pass: 0 pt).</div>
+        <p>• 4지선다 13문항 + O/X 2문항 (총 <b>${QUIZ_QUESTIONS.length}문항</b>)</p>
+        <p>• 문항당 <b>1분</b> 제한, 종료 시 정답 공개 · 정답당 <b>+1점</b></p>
+        <div class="en-sub" style="margin-top:8px">15 questions (13 MC + 2 O/X) · 1 min each, answer revealed at 00:00 · +1 pt per correct answer.</div>
       </div>
     </div>`;
     renderSlideNav(); return;
