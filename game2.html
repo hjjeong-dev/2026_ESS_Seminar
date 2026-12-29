@@ -7,7 +7,7 @@
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1140px;margin:0 auto;padding:20px}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
@@ -26,9 +26,10 @@
     .hero{text-align:center;padding:16px 8px 20px}
     .hero h1{margin:0 0 6px;font-size:36px;line-height:1.15}
     .hero .en{font-size:16px;color:#93c5fd;font-weight:600;margin:0 0 12px}
-    .rule-box{max-width:780px;margin:14px auto 0;text-align:left;padding:16px 20px;border-radius:12px;background:#0f162d;border:1px solid var(--line);line-height:1.65;font-size:15px}
+    .rule-box{max-width:840px;margin:14px auto 0;text-align:left;padding:18px 22px;border-radius:12px;background:#0f162d;border:1px solid var(--line);line-height:1.65;font-size:15px}
     .rule-box p{margin:6px 0}
     .rule-box .en-block{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);color:#bfdbfe;font-size:14px}
+    .tongue-box{max-width:920px;margin:18px auto 0;padding:26px;border-radius:14px;background:#0f162d;border:1px solid var(--line);text-align:center;font-size:26px;line-height:1.6;font-weight:700;color:#eef2ff}
     .ok-txt{color:#86efac;font-weight:700}
     .slide-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
     .slide-nav-right{display:flex;gap:8px;margin-left:auto}
@@ -67,7 +68,7 @@
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">진행자 보드 — Game 2 (4팀 대결 · 수동 채점)<span class="en-sub">Host Board — Game 2 (4-Team Battle · Manual Scoring)</span></h3>
+      <h3 style="margin:0">진행자 보드 — Game 2 (4팀 대결 · Game 1~3 수동 채점)<span class="en-sub">Host Board — Game 2 (4-Team Battle · Manual Scoring)</span></h3>
       <div class="row">
         <button class="warn" onclick="setPhase('g2_lobby')">대기로 복귀 / Back to Lobby</button>
         <button onclick="toggleHostSlideView()">슬라이드 화면 보기 / Slide View</button>
@@ -75,25 +76,38 @@
     </div>
 
     <div class="row" style="margin-bottom:10px">
-      <button data-phase="g2_lobby" onclick="setPhase('g2_lobby')">1. 대기 / Lobby</button>
-      <button data-phase="g2_guide" onclick="setPhase('g2_guide')">2. 4팀 안내 / Guide</button>
-      <button data-phase="choice3" onclick="setPhase('choice3')">3. 선택 3 / Choice 3</button>
-      <button data-phase="choice3_1" onclick="setPhase('choice3_1')">4. 선택 3-1 / Choice 3-1</button>
-      <button data-phase="g2_teams" onclick="setPhase('g2_teams')">5. 4팀 공개 / Teams</button>
-      <button data-phase="g2_motto" onclick="setPhase('g2_motto')">6. 팀 구호 / Motto</button>
-      <button data-phase="g2_intro_emoji" onclick="setPhase('g2_intro_emoji')">7. 게임 설명 / Intro</button>
-      <button data-phase="g2_q1_q" onclick="setPhase('g2_q1_q')">Q1 문제</button>
-      <button data-phase="g2_q1_a" onclick="setPhase('g2_q1_a')">Q1 정답</button>
-      <button data-phase="g2_q2_q" onclick="setPhase('g2_q2_q')">Q2 문제</button>
-      <button data-phase="g2_q2_a" onclick="setPhase('g2_q2_a')">Q2 정답</button>
-      <button data-phase="g2_q3_q" onclick="setPhase('g2_q3_q')">Q3 문제</button>
-      <button data-phase="g2_q3_a" onclick="setPhase('g2_q3_a')">Q3 정답</button>
-      <button data-phase="g2_q4_q" onclick="setPhase('g2_q4_q')">Q4 문제</button>
-      <button data-phase="g2_q4_a" onclick="setPhase('g2_q4_a')">Q4 정답</button>
-      <button data-phase="g2_q5_q" onclick="setPhase('g2_q5_q')">Q5 문제</button>
-      <button data-phase="g2_q5_a" onclick="setPhase('g2_q5_a')">Q5 정답</button>
-      <button data-phase="g2_tally" onclick="setPhase('g2_tally')">집계 중 / Tally</button>
-      <button data-phase="g2_rank" onclick="setPhase('g2_rank')">누적 순위 / Ranks</button>
+      <button data-phase="g2_lobby" onclick="setPhase('g2_lobby')">1. 대기</button>
+      <button data-phase="g2_guide" onclick="setPhase('g2_guide')">2. 4팀 안내</button>
+      <button data-phase="choice3" onclick="setPhase('choice3')">3. 선택 3</button>
+      <button data-phase="choice3_1" onclick="setPhase('choice3_1')">4. 선택 3-1</button>
+      <button data-phase="g2_teams" onclick="setPhase('g2_teams')">5. 4팀 공개</button>
+      <button data-phase="g2_motto" onclick="setPhase('g2_motto')">6. 팀 구호</button>
+      <button data-phase="g2_intro_emoji" onclick="setPhase('g2_intro_emoji')">G1 설명</button>
+      <button data-phase="g2_q1_q" onclick="setPhase('g2_q1_q')">G1 Q1</button>
+      <button data-phase="g2_q1_a" onclick="setPhase('g2_q1_a')">G1 A1</button>
+      <button data-phase="g2_q2_q" onclick="setPhase('g2_q2_q')">G1 Q2</button>
+      <button data-phase="g2_q2_a" onclick="setPhase('g2_q2_a')">G1 A2</button>
+      <button data-phase="g2_q3_q" onclick="setPhase('g2_q3_q')">G1 Q3</button>
+      <button data-phase="g2_q3_a" onclick="setPhase('g2_q3_a')">G1 A3</button>
+      <button data-phase="g2_q4_q" onclick="setPhase('g2_q4_q')">G1 Q4</button>
+      <button data-phase="g2_q4_a" onclick="setPhase('g2_q4_a')">G1 A4</button>
+      <button data-phase="g2_q5_q" onclick="setPhase('g2_q5_q')">G1 Q5</button>
+      <button data-phase="g2_q5_a" onclick="setPhase('g2_q5_a')">G1 A5</button>
+      <button data-phase="g2_intro_tongue" onclick="setPhase('g2_intro_tongue')">G2 설명</button>
+      <button data-phase="g2_tongue_q" onclick="setPhase('g2_tongue_q')">G2 문제</button>
+      <button data-phase="g2_intro_logo" onclick="setPhase('g2_intro_logo')">G3 설명</button>
+      <button data-phase="g3_q1_q" onclick="setPhase('g3_q1_q')">G3 Q1</button>
+      <button data-phase="g3_q1_a" onclick="setPhase('g3_q1_a')">G3 A1</button>
+      <button data-phase="g3_q2_q" onclick="setPhase('g3_q2_q')">G3 Q2</button>
+      <button data-phase="g3_q2_a" onclick="setPhase('g3_q2_a')">G3 A2</button>
+      <button data-phase="g3_q3_q" onclick="setPhase('g3_q3_q')">G3 Q3</button>
+      <button data-phase="g3_q3_a" onclick="setPhase('g3_q3_a')">G3 A3</button>
+      <button data-phase="g3_q4_q" onclick="setPhase('g3_q4_q')">G3 Q4</button>
+      <button data-phase="g3_q4_a" onclick="setPhase('g3_q4_a')">G3 A4</button>
+      <button data-phase="g3_q5_q" onclick="setPhase('g3_q5_q')">G3 Q5</button>
+      <button data-phase="g3_q5_a" onclick="setPhase('g3_q5_a')">G3 A5</button>
+      <button data-phase="g2_tally" onclick="setPhase('g2_tally')">집계 중</button>
+      <button data-phase="g2_rank" onclick="setPhase('g2_rank')">누적 순위</button>
       <button data-phase="to_mg3" onclick="setPhase('to_mg3')">Game 3 이동</button>
     </div>
 
@@ -103,17 +117,22 @@
     </div>
 
     <div class="q-item">
-      <b>4팀 수동 점수(정답/순위) 입력 &amp; 차등 배분 확정<span class="en-sub">Manual Team Score Entry &amp; Tiered Distribution</span></b>
+      <b>4팀 수동 점수 입력 (Game 1 · Game 2 잰말놀이 2점 · Game 3 로고 각 1점)<span class="en-sub">Manual Team Scores (G1 · G2 Tongue Twister 2pts · G3 Logo 1pt each)</span></b>
       <div class="row" style="margin:8px 0">
-        <span class="mut">차등 점수:</span>
-        <label>1등 <input id="rw1" class="mini" type="number" value="5" /></label>
-        <label>2등 <input id="rw2" class="mini" type="number" value="3" /></label>
-        <label>3등 <input id="rw3" class="mini" type="number" value="1" /></label>
-        <label>4등 <input id="rw4" class="mini" type="number" value="0" /></label>
-        <button class="pri" onclick="applyG2Rewards()">팀 점수 반영 / Apply Scores</button>
+        <button class="pri" onclick="applyG2Scores()">Game 2 점수 반영 &amp; 순위 공개 / Apply Scores</button>
       </div>
       <table>
-        <thead><tr><th>팀명 / Team</th><th>그룹 / Group</th><th>인원</th><th>정답·점수 기준(수동)</th><th>배분 점수</th></tr></thead>
+        <thead>
+          <tr>
+            <th>팀명 / Team</th>
+            <th>그룹</th>
+            <th>인원</th>
+            <th>Game 1 점수(수동)</th>
+            <th>Game 2 잰말(2점)</th>
+            <th>Game 3 로고 정답수(1점/개)</th>
+            <th>Game 2 합계</th>
+          </tr>
+        </thead>
         <tbody id="g2TeamScoreBody"></tbody>
       </table>
     </div>
@@ -150,32 +169,53 @@ const TEAM_DEFS = [
 ];
 
 const SLIDE_META = {
-  g2_q1_q: { title:'Q1. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q1 (Question)', img:'./02_1_1.jpg' },
-  g2_q1_a: { title:'Q1. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q1 (Answer)', img:'./02_1_2.jpg' },
-  g2_q2_q: { title:'Q2. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q2 (Question)', img:'./02_2_1.jpg' },
-  g2_q2_a: { title:'Q2. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q2 (Answer)', img:'./02_2_2.jpg' },
-  g2_q3_q: { title:'Q3. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q3 (Question)', img:'./02_3_1.jpg' },
-  g2_q3_a: { title:'Q3. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q3 (Answer)', img:'./02_3_2.jpg' },
-  g2_q4_q: { title:'Q4. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q4 (Question)', img:'./02_4_1.jpg' },
-  g2_q4_a: { title:'Q4. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q4 (Answer)', img:'./02_4_2.jpg' },
-  g2_q5_q: { title:'Q5. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q5 (Question)', img:'./02_5_1.jpg' },
-  g2_q5_a: { title:'Q5. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q5 (Answer)', img:'./02_5_2.jpg' }
+  g2_q1_q: { title:'Game 1 · Q1. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q1 (Question)', img:'./02_1_1.jpg' },
+  g2_q1_a: { title:'Game 1 · Q1. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q1 (Answer)', img:'./02_1_2.jpg' },
+  g2_q2_q: { title:'Game 1 · Q2. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q2 (Question)', img:'./02_2_1.jpg' },
+  g2_q2_a: { title:'Game 1 · Q2. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q2 (Answer)', img:'./02_2_2.jpg' },
+  g2_q3_q: { title:'Game 1 · Q3. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q3 (Question)', img:'./02_3_1.jpg' },
+  g2_q3_a: { title:'Game 1 · Q3. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q3 (Answer)', img:'./02_3_2.jpg' },
+  g2_q4_q: { title:'Game 1 · Q4. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q4 (Question)', img:'./02_4_1.jpg' },
+  g2_q4_a: { title:'Game 1 · Q4. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q4 (Answer)', img:'./02_4_2.jpg' },
+  g2_q5_q: { title:'Game 1 · Q5. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q5 (Question)', img:'./02_5_1.jpg' },
+  g2_q5_a: { title:'Game 1 · Q5. 이모지로 영화 제목 맞추기 (정답) / Emoji Movie Quiz Q5 (Answer)', img:'./02_5_2.jpg' },
+
+  g3_q1_q: { title:'Game 3 · Q1. 로고 맞추기 — 연세대학교 (문제) / Logo Quiz Q1 (Question)', img:'./03_1_1.jpg' },
+  g3_q1_a: { title:'Game 3 · Q1. 로고 맞추기 — 연세대학교 (정답) / Logo Quiz Q1 (Answer)', img:'./03_1_2.jpg' },
+  g3_q2_q: { title:'Game 3 · Q2. 로고 맞추기 (문제) / Logo Quiz Q2 (Question)', img:'./03_2_1.jpg' },
+  g3_q2_a: { title:'Game 3 · Q2. 로고 맞추기 (정답) / Logo Quiz Q2 (Answer)', img:'./03_2_2.jpg' },
+  g3_q3_q: { title:'Game 3 · Q3. 로고 맞추기 (문제) / Logo Quiz Q3 (Question)', img:'./03_3_1.jpg' },
+  g3_q3_a: { title:'Game 3 · Q3. 로고 맞추기 (정답) / Logo Quiz Q3 (Answer)', img:'./03_3_2.jpg' },
+  g3_q4_q: { title:'Game 3 · Q4. 로고 맞추기 (문제) / Logo Quiz Q4 (Question)', img:'./03_4_1.jpg' },
+  g3_q4_a: { title:'Game 3 · Q4. 로고 맞추기 (정답) / Logo Quiz Q4 (Answer)', img:'./03_4_2.jpg' },
+  g3_q5_q: { title:'Game 3 · Q5. 로고 맞추기 (문제) / Logo Quiz Q5 (Question)', img:'./03_5_1.jpg' },
+  g3_q5_a: { title:'Game 3 · Q5. 로고 맞추기 (정답) / Logo Quiz Q5 (Answer)', img:'./03_5_2.jpg' }
 };
 
 const SLIDE_ORDER = [
-  'g2_lobby', 'g2_guide', 'choice3', 'choice3_1', 'g2_teams', 'g2_motto', 'g2_intro_emoji',
+  'g2_lobby', 'g2_guide', 'choice3', 'choice3_1', 'g2_teams', 'g2_motto',
+  'g2_intro_emoji',
   'g2_q1_q', 'g2_q1_a', 'g2_q2_q', 'g2_q2_a', 'g2_q3_q', 'g2_q3_a',
   'g2_q4_q', 'g2_q4_a', 'g2_q5_q', 'g2_q5_a',
+  'g2_intro_tongue', 'g2_tongue_q',
+  'g2_intro_logo',
+  'g3_q1_q', 'g3_q1_a', 'g3_q2_q', 'g3_q2_a', 'g3_q3_q', 'g3_q3_a',
+  'g3_q4_q', 'g3_q4_a', 'g3_q5_q', 'g3_q5_a',
   'g2_tally', 'g2_rank', 'to_mg3'
 ];
 
 const PHASE_LABELS = {
   g2_lobby:'1. 대기 / Lobby', g2_guide:'2. 4팀 안내 / Guide', choice3:'3. 선택 3 / Choice 3',
   choice3_1:'4. 선택 3-1 / Choice 3-1', g2_teams:'5. 4팀 공개 / Teams', g2_motto:'6. 팀 구호 / Motto',
-  g2_intro_emoji:'7. 게임 설명 / Intro',
-  g2_q1_q:'Q1 문제', g2_q1_a:'Q1 정답', g2_q2_q:'Q2 문제', g2_q2_a:'Q2 정답',
-  g2_q3_q:'Q3 문제', g2_q3_a:'Q3 정답', g2_q4_q:'Q4 문제', g2_q4_a:'Q4 정답',
-  g2_q5_q:'Q5 문제', g2_q5_a:'Q5 정답',
+  g2_intro_emoji:'Game 1 설명',
+  g2_q1_q:'G1 Q1 문제', g2_q1_a:'G1 Q1 정답', g2_q2_q:'G1 Q2 문제', g2_q2_a:'G1 Q2 정답',
+  g2_q3_q:'G1 Q3 문제', g2_q3_a:'G1 Q3 정답', g2_q4_q:'G1 Q4 문제', g2_q4_a:'G1 Q4 정답',
+  g2_q5_q:'G1 Q5 문제', g2_q5_a:'G1 Q5 정답',
+  g2_intro_tongue:'Game 2 설명', g2_tongue_q:'Game 2 잰말놀이',
+  g2_intro_logo:'Game 3 설명',
+  g3_q1_q:'G3 Q1 문제', g3_q1_a:'G3 Q1 정답', g3_q2_q:'G3 Q2 문제', g3_q2_a:'G3 Q2 정답',
+  g3_q3_q:'G3 Q3 문제', g3_q3_a:'G3 Q3 정답', g3_q4_q:'G3 Q4 문제', g3_q4_a:'G3 Q4 정답',
+  g3_q5_q:'G3 Q5 문제', g3_q5_a:'G3 Q5 정답',
   g2_tally:'집계 중 / Tally', g2_rank:'누적 순위 / Ranks', to_mg3:'Game 3 이동'
 };
 
@@ -185,6 +225,9 @@ const roomRef = ref(db, `rooms/${ROOM}`);
 const g2Ref = ref(db, `rooms/${ROOM}/game2`);
 const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
 
+const emptyTeamMap = () => ({ teamA:0, teamB:0, teamC:0, teamD:0 });
+const emptyBoolMap = () => ({ teamA:false, teamB:false, teamC:false, teamD:false });
+
 let state = {
   phase:'g2_lobby',
   individualScores:{},
@@ -192,8 +235,10 @@ let state = {
   presence:{},
   c3:{},
   c31:{},
-  correctCounts:{ teamA:0, teamB:0, teamC:0, teamD:0 },
-  rewards:{ teamA:0, teamB:0, teamC:0, teamD:0 }
+  g1Scores: emptyTeamMap(),
+  tongueWinners: emptyBoolMap(),
+  logoCorrect: emptyTeamMap(),
+  rewards: emptyTeamMap()
 };
 let isHost = false;
 let hostSlideMode = true;
@@ -239,8 +284,10 @@ onValue(roomRef, (snap) => {
     presence: d.presence || {},
     c3: g2.choice3 || {},
     c31: g2.choice31 || {},
-    correctCounts: g2.correctCounts || { teamA:0, teamB:0, teamC:0, teamD:0 },
-    rewards: g2.rewards || { teamA:0, teamB:0, teamC:0, teamD:0 }
+    g1Scores: { ...emptyTeamMap(), ...(g2.g1Scores || {}) },
+    tongueWinners: { ...emptyBoolMap(), ...(g2.tongueWinners || {}) },
+    logoCorrect: { ...emptyTeamMap(), ...(g2.logoCorrect || {}) },
+    rewards: { ...emptyTeamMap(), ...(g2.rewards || {}) }
   };
   document.getElementById('connBadge').textContent = '실시간 연결됨 / Connected';
   document.getElementById('connBadge').className = 'badge ok';
@@ -269,8 +316,14 @@ window.pickChoice31 = async (teamKey) => {
   await set(ref(db, `rooms/${ROOM}/game2/choice31/${pKey(myName)}`), { name:myName, teamKey, at:Date.now() });
 };
 
-window.saveCorrectCount = async (teamKey, val) => {
-  await set(ref(db, `rooms/${ROOM}/game2/correctCounts/${teamKey}`), Number(val || 0));
+window.saveG1Score = async (teamKey, val) => {
+  await set(ref(db, `rooms/${ROOM}/game2/g1Scores/${teamKey}`), Number(val || 0));
+};
+window.toggleTongueWinner = async (teamKey, checked) => {
+  await set(ref(db, `rooms/${ROOM}/game2/tongueWinners/${teamKey}`), Boolean(checked));
+};
+window.saveLogoCorrect = async (teamKey, val) => {
+  await set(ref(db, `rooms/${ROOM}/game2/logoCorrect/${teamKey}`), Math.max(0, Number(val || 0)));
 };
 
 function getSyncCounts() {
@@ -279,27 +332,19 @@ function getSyncCounts() {
   return { syncedCount, rosterTotal };
 }
 
-function computeRewardsPreview() {
-  const rws = [
-    Number(document.getElementById('rw1')?.value ?? 5),
-    Number(document.getElementById('rw2')?.value ?? 3),
-    Number(document.getElementById('rw3')?.value ?? 1),
-    Number(document.getElementById('rw4')?.value ?? 0)
-  ];
-  const sorted = [...TEAM_DEFS].sort((a, b) => Number(state.correctCounts[b.key] || 0) - Number(state.correctCounts[a.key] || 0));
+function getTeamTotalMap() {
   const out = {};
-  sorted.forEach((t, i) => {
-    if (i > 0 && Number(state.correctCounts[t.key] || 0) === Number(state.correctCounts[sorted[i-1].key] || 0)) {
-      out[t.key] = out[sorted[i-1].key];
-    } else {
-      out[t.key] = rws[i] ?? 0;
-    }
-  });
+  for (const t of TEAM_DEFS) {
+    const g1 = Number(state.g1Scores?.[t.key] || 0);
+    const g2 = state.tongueWinners?.[t.key] ? 2 : 0;
+    const g3 = Number(state.logoCorrect?.[t.key] || 0) * 1;
+    out[t.key] = Number((g1 + g2 + g3).toFixed(1));
+  }
   return out;
 }
 
-window.applyG2Rewards = async () => {
-  const rewards = computeRewardsPreview();
+window.applyG2Scores = async () => {
+  const totals = getTeamTotalMap();
   const snap = await get(roomRef);
   const d = snap.val() || {};
   const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
@@ -310,7 +355,7 @@ window.applyG2Rewards = async () => {
   for (const k of allKeys) {
     const entry = c31[k] || {};
     const tKey = entry.teamKey || indiv[k]?.g2TeamKey || '';
-    const g2Pts = tKey ? Number(rewards[tKey] || 0) : 0;
+    const g2Pts = tKey ? Number(totals[tKey] || 0) : 0;
     const name = indiv[k]?.name || entry.name || decodeURIComponent(k);
     if (!indiv[k]) {
       indiv[k] = { name, teamName:'미배정', shared:0, delta21:0, delta22:0, delta23:0, adj:0, total:0 };
@@ -325,8 +370,8 @@ window.applyG2Rewards = async () => {
   }
 
   await update(roomRef, { individualScores: indiv });
-  await update(g2Ref, { rewards, phase: 'g2_rank' });
-  alert('Game 2 팀 점수가 개인 누적 점수에 반영되었습니다! / Game 2 scores applied!');
+  await update(g2Ref, { rewards: totals, phase: 'g2_rank' });
+  alert('Game 1~3 점수가 개인 누적 점수에 반영되었습니다! / Scores applied!');
 };
 
 function getTeamsMap() {
@@ -386,11 +431,11 @@ function renderPlayer() {
       <div class="rule-box">
         <p>각 <b>4개의 팀</b>으로 나누어집니다.</p>
         <p>다음의 선택에 따라 4개의 팀으로 나누어 미니게임을 진행합니다.</p>
-        <p>팀별로 게임 진행 후 1등부터 4등까지 <b>+5, +3, +1, 0점</b>의 점수가 주어집니다.</p>
+        <p>팀별로 게임 진행 후 1등부터 4등까지 <b>+5, +3, +1, 0점</b>의 점수가 주어집니다. (미니게임별 수동 점수 합산 가능)</p>
         <div class="en-block">
           <p>Participants will be divided into <b>4 teams</b>.</p>
-          <p>Based on the upcoming choices, teams will be formed to play the minigame.</p>
-          <p>After the team game, points are awarded from 1st to 4th place: <b>+5, +3, +1, and 0 points</b>.</p>
+          <p>Based on the upcoming choices, teams will be formed to play the minigames.</p>
+          <p>Reference tier points: <b>+5, +3, +1, and 0 points</b> (manual minigame scoring also supported).</p>
         </div>
       </div>
     </div>`;
@@ -475,6 +520,54 @@ function renderPlayer() {
     renderSlideNav(); return;
   }
 
+  if (p === 'g2_intro_tongue') {
+    el.innerHTML = `<div class="hero">
+      <h1>Game 2. 잰말놀이</h1>
+      <p class="en">Game 2: Tongue Twister</p>
+      <div class="rule-box">
+        <p>팀 대표 1인을 정해서 다음 문구를 읽어주세요.</p>
+        <p>예시: <b>She sells seashells by the seashore</b></p>
+        <p><b>가장 빠르게 말한 팀이 2점을 획득합니다!</b></p>
+        <div class="en-block">
+          <p>Pick one team representative to read the sentence aloud.</p>
+          <p>Example: <b>She sells seashells by the seashore</b></p>
+          <p><b>The fastest team earns 2 points!</b></p>
+        </div>
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_tongue_q') {
+    el.innerHTML = `<div class="hero">
+      <h1>Game 2. 잰말놀이 (문제)</h1>
+      <p class="en">Game 2: Tongue Twister (Prompt)</p>
+      <div class="tongue-box">
+        Peter Piper picked a peck of pickled peppers.<br/>
+        A peck of pickled peppers Peter Piper picked.<br/>
+        If Peter Piper picked a peck of pickled peppers,<br/>
+        Where's the peck of pickled peppers that Peter Piper picked?
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_intro_logo') {
+    el.innerHTML = `<div class="hero">
+      <h1>Game 3. 로고 맞추기</h1>
+      <p class="en">Game 3: Logo Quiz</p>
+      <div class="rule-box">
+        <p>그림 보기에 제시된 로고들 중 진짜 로고를 팀별로 찾아주세요!</p>
+        <p>문제 맞춘 거 하나당 <b>1점</b>. (총 5문제)</p>
+        <div class="en-block">
+          <p>Find the real logo among the options shown for each team!</p>
+          <p><b>1 point</b> per correct answer. (5 questions total)</p>
+        </div>
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
   if (SLIDE_META[p]) {
     const s = SLIDE_META[p];
     el.innerHTML = `<div class="hero"><h2 style="margin:0 0 12px">${s.title}</h2>
@@ -485,7 +578,7 @@ function renderPlayer() {
   }
 
   if (p === 'g2_tally') {
-    el.innerHTML = `<div class="hero"><h1>점수 집계 중...</h1><p class="en">Tallying Team Scores...</p><p class="mut">진행자가 4팀 점수를 집계하고 있습니다.</p></div>`;
+    el.innerHTML = `<div class="hero"><h1>점수 집계 중...</h1><p class="en">Tallying Team Scores...</p><p class="mut">진행자가 Game 1~3 점수를 집계하고 있습니다.</p></div>`;
     renderSlideNav(); return;
   }
 
@@ -512,11 +605,15 @@ function renderHost() {
     `점수 동기화: ${syncedCount}/${rosterTotal}명 · 선택 3: ${Object.keys(state.c3 || {}).length}/${totalPlayers} · 선택 3-1: ${Object.keys(state.c31 || {}).length}/${totalPlayers}`;
 
   const tMap = getTeamsMap();
-  const preview = computeRewardsPreview();
+  const totals = getTeamTotalMap();
   document.getElementById('g2TeamScoreBody').innerHTML = TEAM_DEFS.map(t => `<tr>
-    <td><b>${t.name}</b></td><td>그룹 ${t.group}</td><td>${tMap[t.key].length}명</td>
-    <td><input class="mini" type="number" min="0" value="${state.correctCounts[t.key] ?? 0}" onchange="saveCorrectCount('${t.key}', this.value)" /></td>
-    <td><b>${preview[t.key] >= 0 ? '+' : ''}${preview[t.key] ?? 0}점</b></td>
+    <td><b>${t.name}</b></td>
+    <td>그룹 ${t.group}</td>
+    <td>${tMap[t.key].length}명</td>
+    <td><input class="mini" type="number" step="0.5" value="${state.g1Scores[t.key] ?? 0}" onchange="saveG1Score('${t.key}', this.value)" /></td>
+    <td><label><input type="checkbox" ${state.tongueWinners[t.key] ? 'checked' : ''} onchange="toggleTongueWinner('${t.key}', this.checked)" /> +2점</label></td>
+    <td><input class="mini" type="number" min="0" max="5" value="${state.logoCorrect[t.key] ?? 0}" onchange="saveLogoCorrect('${t.key}', this.value)" /></td>
+    <td><b>${totals[t.key] ?? 0}점</b></td>
   </tr>`).join('');
 
   const rows = getIndivRows();
