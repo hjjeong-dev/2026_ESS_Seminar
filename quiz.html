@@ -1,490 +1,571 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>피날레 스피드 퀴즈 (20문항) · 지구시스템과학 융합연구 세미나</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>지구시스템 융합세미나 3부 — Finale Quiz / Earth System Convergence Seminar Part 3</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #162033;
-      --card-2: #0f172a;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #f43f5e;
-      --amber: #f59e0b;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-      line-height: 1.5;
-    }
-    .wrap { max-width: 1060px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-    h1 { font-size: 1.55rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 16px;
-    }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn {
-      background: #334155;
-      color: var(--text);
-      border: none;
-      border-radius: 9px;
-      padding: 9px 15px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn.primary { background: var(--accent); color: #0b1120; }
-    .btn.green { background: var(--green); color: #0b1120; }
-    .btn.amber { background: var(--amber); color: #0b1120; }
-    .btn.red { background: var(--red); color: #fff; }
-    .btn.ghost { background: transparent; border: 1px solid var(--border); }
-
-    input[type="text"], select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
-    }
-    .top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .pill {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .pill.amber { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
-    .timer {
-      font-size: 2rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: var(--amber);
-    }
-    .q-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 16px;
-      word-break: keep-all;
-    }
-    .options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .options.ox { grid-template-columns: 1fr 1fr; max-width: 520px; }
-    @media (max-width: 680px) { .options { grid-template-columns: 1fr; } }
-    .opt-btn {
-      text-align: left;
-      background: var(--card-2);
-      border: 2px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 15px 16px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .opt-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
-    .opt-btn.correct { border-color: var(--green); background: rgba(16, 185, 129, 0.18); }
-    .opt-btn.wrong { border-color: var(--red); background: rgba(244, 63, 94, 0.16); }
-    .opt-btn:disabled { cursor: default; opacity: 0.92; }
-
-    .explain {
-      background: rgba(16, 185, 129, 0.12);
-      border-left: 4px solid var(--green);
-      padding: 12px 15px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      display: none;
-    }
-    .explain.show { display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
-    th { color: var(--muted); }
-    .hidden { display: none !important; }
-    .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+    :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
+    .wrap{max-width:1180px;margin:0 auto;padding:20px}
+    .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
+    .badge.ok{border-color:var(--ok);color:#86efac}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;min-height:280px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+    input.mini{width:76px;padding:6px 8px}
+    button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
+    button.warn{background:#78350f;border-color:#f59e0b}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .hero{text-align:center;padding:16px 8px 20px}
+    .hero h1{margin:0 0 6px;font-size:36px}
+    .en{color:#93c5fd;font-size:15px}
+    .en-sub{display:block;font-size:0.9em;color:#93c5fd;font-weight:500;margin-top:4px}
+    .mut{color:var(--mut);font-size:13px}
+    .ok-txt{color:#86efac;font-weight:700} .bad-txt{color:#fca5a5;font-weight:700}
+    .q-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0f162d;margin-bottom:12px}
+    .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:14px}
+    .opt-btn{text-align:left;padding:14px}
+    .quiz-img{width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#080c17;border:1px solid var(--line);margin:10px 0}
+    .timer{font-size:30px;font-weight:800;color:#93c5fd}
+    .rank-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .rank-score{font-size:18px;font-weight:800;color:#93c5fd}
+    .slide-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    .slide-nav-right{display:flex;gap:8px;margin-left:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>피날레 온라인 스피드 퀴즈 (20문항)</h1>
-        <div class="sub">지구시스템과학 융합연구 세미나 · 위성 × 생태 · OX &amp; 4지선다 (문제당 1분 자동)</div>
-      </div>
-      <div class="row">
-        <a class="btn ghost" href="index.html">← 1부 기억의 조각</a>
-        <button class="btn ghost" onclick="toggleBoard()">개인 점수판</button>
-      </div>
-    </header>
-
-    <!-- 참가자 고정 & 자동 타이머 설정 -->
-    <section class="card">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <select id="player-select" onchange="switchPlayer()"></select>
-          <input id="new-player-name" type="text" placeholder="참가자 추가 (예: 지수_위성)" />
-          <button class="btn ghost" onclick="addPlayer()">추가/고정</button>
-          <select id="mode-select" onchange="renderQ()">
-            <option value="solo">개인 풀이(속도 가중치)</option>
-            <option value="host">진행자/스크린 모드(정답 공개용)</option>
-          </select>
-        </div>
-        <div class="row">
-          <label class="toggle-lbl">
-            <input type="checkbox" id="auto-advance" />
-            <span>0초 시 자동 다음 문제</span>
-          </label>
-          <span class="pill amber" id="player-score">개인 누적 0점</span>
-          <span class="pill" id="player-progress">0 / 20 풀이</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 문제 영역 -->
-    <section class="card" id="quiz-card">
-      <div class="top-meta">
-        <div class="row">
-          <span class="pill" id="q-index">Q1 / 20</span>
-          <span class="pill" id="q-domain">위성</span>
-          <span class="pill" id="q-type">4지선다</span>
-        </div>
-        <div class="row">
-          <div class="timer" id="timer">01:00</div>
-          <button class="btn primary" onclick="startAutoTimer()">재시작</button>
-          <button class="btn ghost" onclick="togglePauseTimer()" id="pause-btn">일시정지</button>
-        </div>
-      </div>
-
-      <div class="q-title" id="q-title"></div>
-      <div class="options" id="options"></div>
-      <div class="explain" id="explain"></div>
-
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <button class="btn green" onclick="revealCurrent()">정답/해설 공개</button>
-          <span class="sub" id="q-status-text"></span>
-        </div>
-        <div class="row">
-          <button class="btn ghost" onclick="prevQ()">← 이전</button>
-          <button class="btn primary" onclick="nextQ()">다음 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 참가자 고정 개인 점수판 -->
-    <section class="card hidden" id="board-card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3>고정 참가자 개인 점수판 (로컬 유지)</h3>
-        <div class="row">
-          <button class="btn amber" onclick="copyCSV()">CSV 복사</button>
-          <button class="btn red" onclick="resetAllScores()">점수만 초기화</button>
-        </div>
-      </div>
-      <table>
-        <thead>
-          <tr><th>순위</th><th>참가자</th><th>풀이 수</th><th>정답 수</th><th>속도 가중 총점</th></tr>
-        </thead>
-        <tbody id="board-body"></tbody>
-      </table>
-    </section>
+<div class="wrap">
+  <div class="top">
+    <div class="row">
+      <span id="connBadge" class="badge">연결 중... / Connecting...</span>
+      <span id="phaseBadge" class="badge">단계: 대기 / Lobby</span>
+      <span id="roomBadge" class="badge">접속 0명 / Online 0</span>
+    </div>
+    <div class="row" id="hostAuthBox">
+      <input id="hostCodeInput" type="password" placeholder="진행자 코드 / Host Code" style="width:165px" />
+      <button id="hostAuthBtn">진행자 인증 / Host Login</button>
+    </div>
   </div>
 
-  <script>
-    const QUESTION_SEC = 60;
-    const STORAGE_KEY = 'ess_quiz_fixed_v1';
+  <div class="card" id="playerCard">
+    <div id="playerStage"></div>
+    <div id="slideNavBar" class="slide-nav" style="display:none">
+      <button id="prevSlideBtn" onclick="stepSlide(-1)">← 이전 / Prev</button>
+      <span id="slidePosLabel" class="mut"></span>
+      <div class="slide-nav-right">
+        <button id="nextSlideBtn" class="pri" onclick="stepSlide(1)">다음 / Next →</button>
+      </div>
+    </div>
+  </div>
 
-    const QUESTIONS = [
-      { domain: "위성", type: "4지선다", q: "광학 위성 영상에서 구름·그림자 마스킹이 특히 치명적인 분석은?", opts: ["시계열 식생 변화탐지", "지자기 편각 측정", "해저 지형 측심", "대기압 연직 프로파일"], ans: 0, exp: "구름/그림자 결측이 잦으면 계절 피크와 실제 교란을 구분하기 어렵습니다." },
-      { domain: "위성", type: "OX", q: "SAR(합성개구레이더)는 구름을 투과해 관측할 수 있어 우기 모니터링에 유리하다.", opts: ["O", "X"], ans: 0, exp: "마이크로파 대역을 사용해 광학 센서보다 구름 영향이 적습니다." },
-      { domain: "위성", type: "4지선다", q: "고밀도 열대·온대 숲에서 NDVI가 잘 오르지 않고 포화되는 현상의 주된 원인은?", opts: ["엽면적지수(LAI) 증가에 따른 반사율 둔화", "지구 자전 속도 감소", "태양 상수 급락", "GPS 위성 궤도 이탈"], ans: 0, exp: "적색광 흡수가 포화 구간에 접어들면 바이오매스 차이를 반영하기 어려워집니다." },
-      { domain: "위성", type: "OX", q: "일반적으로 공간해상도가 더 세밀해질수록 재방문 주기는 짧아지는 경향이 있다.", opts: ["O", "X"], ans: 1, exp: "스 swath 폭·데이터량 제약 때문에 고해상도일수록 재방문 주기가 길어지는 트레이드오프가 흔합니다." },
-      { domain: "위성", type: "4지선다", q: "대기보정 없이 원시 복사휘도(TOA)만 쓸 때 가장 생기기 쉬운 문제는?", opts: ["에어로졸·수증기 차이로 인한 시계열 왜곡", "픽셀 좌표계 소실", "파일 확장자 손상", "투영법 자동 삭제"], ans: 0, exp: "관측일별 대기 상태 차이가 지표 반사율 변화처럼 섞일 수 있습니다." },
-      { domain: "위성", type: "4지선다", q: "식생 시계열에서 계절 변동을 분리한 뒤 브레이크포인트를 찾는 목적은?", opts: ["산불·벌목·병해충 등 실제 교란 시점 탐지", "카메라 렌즈 초점 교정", "해수면 염분 단위 변환", "위성 연료 잔량 계산"], ans: 0, exp: "계절성 잔차에서 급격한 낙폭을 잡으면 교란 이벤트를 분리하기 쉽습니다." },
-      { domain: "위성", type: "OX", q: "래스터 연산에서 NoData 값을 0으로 잘못 치환하면 평균·추세 추정치가 왜곡될 수 있다.", opts: ["O", "X"], ans: 0, exp: "결측이 0으로 들어가면 인위적인 급락(0값)이 생깁니다." },
-      { domain: "생태", type: "4지선다", q: "광반응 곡선에서 빛이 더 강해져도 광합성 속도가 늘지 않는 구간은?", opts: ["광포화점(Light saturation)", "광보상점 이하 구간", "호흡 정지 구간", "증산 소멸 구간"], ans: 0, exp: "RuBisCO 재생이나 CO2 확산 등 다른 제한 요인이 병목이 됩니다." },
-      { domain: "생태", type: "OX", q: "강우 이벤트 직후 식생 그린니스 반응에는 시차(lag)가 나타날 수 있다.", opts: ["O", "X"], ans: 0, exp: "토양수분 침투·뿌리 흡수·엽면 발달에 시간이 걸립니다." },
-      { domain: "생태", type: "4지선다", q: "교란 이후 원래 상태로 돌아가지 않고 다른 군집·상태로 굳어지는 개념은?", opts: ["대체안정상태(Alternative stable states)", "열역학 제0법칙", "도플러 효과", "코리올리 편향"], ans: 0, exp: "임계점을 넘으면 복원력이 약해져 다른 평형 상태에 머물 수 있습니다." },
-      { domain: "생태", type: "4지선다", q: "인접한 현장 플롯 간 공간 자기상관이 높을 때 주의할 점은?", opts: ["표본 독립성 가정 위배로 유의수준 과대평가", "단위계 자동 변환", "위도·경도 부호 반전", "종명 알파벳 정렬 오류"], ans: 0, exp: "가까운 지점끼리 비슷하면 실질적 자유도가 줄어듭니다." },
-      { domain: "생태", type: "OX", q: "토양 호흡은 온도와 수분 조건이 맞물려 비선형적으로 변할 수 있다.", opts: ["O", "X"], ans: 0, exp: "과건조나 과습 모두 미생물 활성을 억제할 수 있습니다." },
-      { domain: "생태", type: "4지선다", q: "장기 모니터링에서 관측자 교체로 생길 수 있는 대표적 리스크는?", opts: ["식별 기준·기록 편향(Observer bias)", "지구 공전 궤도 변경", "적외선 파장 이동", "전파 수신 불가"], ans: 0, exp: "피복 추정이나 종 동정 기준을 맞추는 프로토콜이 필요합니다." },
-      { domain: "생태", type: "OX", q: "낙엽 분해 속도는 기후 외에도 리터 화학조성(C:N비 등)의 영향을 받는다.", opts: ["O", "X"], ans: 0, exp: "리그닌·질소 함량 차이가 분해율을 크게 좌우합니다." },
-      { domain: "교차", type: "4지선다", q: "연간 식생 곡선에서 여름 한가운데가 움푹 파인 이중 피크의 유력한 설명은?", opts: ["장마·건기 수분 스트레스 또는 구름/관측 제약", "북반구 겨울 일조 급증", "지자기 역전", "해수면 고정"], ans: 0, exp: "생태적 고온건조 스트레스와 원격탐사 결측/노이즈가 함께 검토됩니다." },
-      { domain: "교차", type: "OX", q: "p < 0.01이 나오면 표본 크기나 공간 자기상관과 무관하게 생태적 의미가 보장된다.", opts: ["O", "X"], ans: 1, exp: "통계적 유의성과 현장·생태적 효과 크기(effect size)는 별개입니다." },
-      { domain: "교차", type: "4지선다", q: "산불·산사태 조기경보에서 오탐(False Positive)을 줄이려다 생기기 쉬운 위험은?", opts: ["실제 위험을 놓치는 미탐(False Negative) 증가", "해상도 자동 향상", "데이터 용량 0화", "라벨 자동 생성"], ans: 0, exp: "임계치를 높이면 경보 횟수는 줄지만 대응 타이밍을 놓칠 수 있습니다." },
-      { domain: "교차", type: "4지선다", q: "연구 결과 그림에서 불확실성 구간을 숨기고 평균선만 제시할 때 생기는 한계는?", opts: ["예측 신뢰도·분산 정보 손실", "색상 대비 향상", "축 눈금 자동 삭제", "파일 용량 감소"], ans: 0, exp: "구간별 관측 밀도와 오차 폭을 함께 봐야 과신을 피할 수 있습니다." },
-      { domain: "교차", type: "OX", q: "다중 센서 융합 시 해상도·타이밍 정합이 어긋나면 가짜 변화 신호가 생길 수 있다.", opts: ["O", "X"], ans: 0, exp: "코레지스트레이션과 관측 창(window) 정렬이 중요합니다." },
-      { domain: "교차", type: "4지선다", q: "1부 '기억의 조각'에서 3인 혼성 팀을 구성할 때의 핵심 취지는?", opts: ["위성·생태 관점 교차와 팀 내 의사결정 경험", "계산기 사용 금지", "문제 수 축소", "동점 무효화"], ans: 0, exp: "서로 다른 연구실의 시선이 만나는 융합 세미나 취지를 살리기 위함입니다." }
-    ];
+  <div class="card" id="hostCard" style="display:none">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">진행자 보드 — 3부 개인전 퀴즈 (13문항 + 선택 5 예측)</h3>
+      <div class="row">
+        <button class="warn" onclick="setPhase('q_lobby')">대기로 복귀</button>
+        <button onclick="toggleHostSlideView()">슬라이드 화면 보기</button>
+      </div>
+    </div>
 
-    function defaultState() {
-      return {
-        currentPlayer: '참가자_1',
-        players: ['참가자_1', '참가자_2', '참가자_3'],
-        answers: {}
-      };
+    <div class="row" style="margin-bottom:12px">
+      <button data-phase="q_lobby" onclick="setPhase('q_lobby')">1. 대기</button>
+      <button data-phase="q_rules" onclick="setPhase('q_rules')">2. 규칙 안내</button>
+      <button data-phase="q_choice5" onclick="setPhase('q_choice5')">3. 선택 5 (예측)</button>
+      <button data-phase="q_play" onclick="startQuestion(0)">4. 퀴즈 시작</button>
+      <button data-phase="q_quiz_rank" onclick="setPhase('q_quiz_rank')">5. 3부 순위·정산</button>
+      <button data-phase="q_final" onclick="setPhase('q_final')">6. 최종 개인 점수</button>
+    </div>
+
+    <div class="q-item">
+      <b>문항 이동 &amp; 정답 키 (정답당 +1점 · 1분 후 자동 정답 공개)</b>
+      <div class="row" id="qJumpButtons" style="margin-top:8px"></div>
+      <div id="qAnswerKeyBox" class="mut" style="margin-top:8px"></div>
+    </div>
+
+    <div class="q-item">
+      <b>3부 퀴즈(Q1~Q13) 채점 &amp; 선택 5(8문제 이상 성공 +3 / 실패 -3, 안 함 0) 일괄 반영</b>
+      <div class="row" style="margin-top:8px">
+        <button class="pri" onclick="gradeAndFinalizeQuiz()">3부 채점 &amp; 최종 개인 점수 확정</button>
+        <span id="qProgressText" class="mut"></span>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <b>개인 누적 현황 (Part 1 + Game 2 + 3부 정답 + 선택 5)</b>
+      <table style="margin-top:8px">
+        <thead>
+          <tr>
+            <th>3부 순위</th><th>이름</th><th>Part 1+G2</th><th>3부 정답</th><th>선택 5</th><th>예측 보너스</th><th>수동 보정</th><th>최종 총점</th><th>저장</th>
+          </tr>
+        </thead>
+        <tbody id="quizScoreBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, update, onValue, get, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBxgyiW8i25lZ-kAnnAUi9_eYpTQ4H6SXg',
+  databaseURL: 'https://ess-seminar-2026-default-rtdb.firebaseio.com',
+  projectId: 'ess-seminar-2026'
+};
+const ROOM = 'ess2026';
+const HOST_CODE = '1234';
+const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+localStorage.setItem('ess_dev_id', DEVICE_ID);
+
+// ans: 0-based (1번=0, 2번=1, 3번=2, 4번=3)
+const QUIZ_QUESTIONS = [
+  {
+    id: 'q1',
+    qKo: '정한철 교수님의 석사 학위 논문 제목은?',
+    qEn: "What is the title of Professor Hahn Chul Jung's master's thesis?",
+    opts: [
+      'Observation of the ground subsidence in Gaeun area using Permanent Scatterer Interferometric SAR',
+      'Satellite observation of coal mining subsidence by persistent scatterer analysis',
+      'Towards a soil moisture drought monitoring system for South Korea',
+      'Characterization of complex fluvial systems using remote sensing of spatial and temporal water level variations in the Amazon, Congo, and Brahmaputra Rivers'
+    ],
+    ans: 0
+  },
+  {
+    id: 'q2',
+    qKo: '이 사람은 누구일까요? (위성방)',
+    qEn: 'Who is this person? (Satellite Geosciences Lab)',
+    opts: ['김건호 (Keon Ho Kim)', '정한철 교수님 (Professor Hahn Chul Jung)', '최준혁 (Joon Hyuk Choi)', '김서진 (Seo Jin Kim)'],
+    ans: 2,
+    qImg: './03_2_1.jpg',
+    aImg: './03_2_2.jpg'
+  },
+  {
+    id: 'q3',
+    qKo: '이 사람은 누구일까요? (생태방)',
+    qEn: 'Who is this person? (Geoecology Lab)',
+    opts: ['이민철 (Mincheol Lee)', '신창 (Wang Xinchange)', '최이현 (Yihyun Choi)', '유하은 (Haeun Yoo)'],
+    ans: 3,
+    qImg: './03_3_1.jpg',
+    aImg: './03_3_2.jpg'
+  },
+  {
+    id: 'q4',
+    qKo: '2022년 10월 28일 다누리가 약 128만 km 거리에서 지구로 전송한 뮤직비디오의 곡은?',
+    qEn: "On October 28, 2022, South Korea's lunar orbiter Danuri successfully transmitted a music video to Earth from approximately 1.28 million km away. Which song was it?",
+    opts: ['BTS – Dynamite', 'BLACKPINK – How You Like That', 'aespa – Next Level', 'EXO – Growl'],
+    ans: 0
+  },
+  {
+    id: 'q5',
+    qKo: '이 Landsat 위성영상에서 무엇이 변화했을까요?',
+    qEn: 'What changed in this pair of Landsat images?',
+    opts: ['Lake ice formation', 'Shrinking lake', 'Glacier retreat', 'Flooding'],
+    ans: 0,
+    qImg: './03_5_1.jpg'
+  },
+  {
+    id: 'q6',
+    qKo: '정희정이 방장에 취임한 지 며칠이 되었을까요?',
+    qEn: 'How many days has Hee-Jeong Jeong served as the group chat administrator?',
+    opts: ['365 days', '548 days', '729 days', '750 days'],
+    ans: 2
+  },
+  {
+    id: 'q7',
+    qKo: '생태방과 위성방을 합쳐 12월생은 모두 몇 명일까요?',
+    qEn: 'How many people in the Geoecology and Satellite Geosciences Lab have a December birthday?',
+    opts: ['1명 (1 person)', '2명 (2 people)', '3명 (3 people)', '4명 (4 people)'],
+    ans: 1
+  },
+  {
+    id: 'q8',
+    qKo: 'WMO 기준 2020년 전 지구 평균 대기 CO₂ 농도는 얼마였을까요?',
+    qEn: 'According to the WMO, what was the global average atmospheric CO₂ concentration in 2020? (Greenhouse Gas Bulletin No. 17)',
+    opts: ['413.2 ppm', '413.4 ppm', '413.6 ppm', '413.8 ppm'],
+    ans: 1
+  },
+  {
+    id: 'q9',
+    qKo: '이 위성의 이름은 무엇일까요?',
+    qEn: 'What is the name of this satellite?',
+    opts: ['SWOT', 'Sentinel-1', 'ALOS-2', 'NISAR'],
+    ans: 3,
+    qImg: './03_9_1.jpg'
+  },
+  {
+    id: 'q10',
+    qKo: '이현언니 석사 학위 논문 제목의 단어 개수는? (띄어쓰기 기준)',
+    qEn: "How many words are in the title of Yihyun's master's thesis (in progress)?",
+    opts: ['11', '12', '13', '14'],
+    ans: 0
+  },
+  {
+    id: 'q11',
+    qKo: '변은지 교수님 논문(Byun et al., 2021)의 다섯 번째 저자 성(last name)은?',
+    qEn: 'What is the last name of the fifth author listed in Byun, E., et al. (2021), Scientific Reports, 11, 23219?',
+    opts: ['Slowinski', 'Quinton', 'Basiliko', 'Fairbairn'],
+    ans: 2
+  },
+  {
+    id: 'q12',
+    qKo: '어느 나라 습지일까요?',
+    qEn: 'Which country is this wetland in?',
+    opts: ['Korea', 'UK', 'US', 'Russia'],
+    ans: 0,
+    qImg: './03_12_1.jpg'
+  },
+  {
+    id: 'q13',
+    qKo: '연세대 지구시스템과학과 설립 첫 해(1965) 신입생 인원수는?',
+    qEn: "How many students entered Yonsei University's Department of Earth System Sciences in its first year (1965)?",
+    opts: ['12', '26', '32', '40'],
+    ans: 3
+  }
+];
+
+const SLIDE_ORDER = ['q_lobby', 'q_rules', 'q_choice5', 'q_play', 'q_quiz_rank', 'q_final'];
+const PHASE_LABELS = {
+  q_lobby: '1. 대기 / Lobby',
+  q_rules: '2. 규칙 안내 / Rules',
+  q_choice5: '3. 선택 5 (예측) / Choice 5',
+  q_play: '4. 퀴즈 진행 / Quiz',
+  q_quiz_rank: '5. 3부 순위·정산',
+  q_final: '6. 최종 개인 점수'
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getDatabase(app);
+const roomRef = ref(db, `rooms/${ROOM}`);
+const qRef = ref(db, `rooms/${ROOM}/quiz3`);
+const presenceRef = ref(db, `rooms/${ROOM}/presence/${DEVICE_ID}`);
+
+let state = {
+  phase: 'q_lobby',
+  qIndex: 0,
+  timerEnd: 0,
+  answers: {},
+  predictPicks: {},
+  players: {},
+  presence: {},
+  individualScores: {}
+};
+let isHost = false;
+let hostSlideMode = true;
+let myName = localStorage.getItem('ess_name') || '';
+const pKey = (name) => encodeURIComponent(String(name || '').trim());
+
+function applyHostVisibility() {
+  if (!isHost) return;
+  document.getElementById('hostCard').style.display = hostSlideMode ? 'none' : 'block';
+  document.getElementById('playerCard').style.display = hostSlideMode ? 'block' : 'none';
+  renderPlayer();
+}
+window.toggleHostSlideView = () => { hostSlideMode = !hostSlideMode; applyHostVisibility(); };
+
+document.getElementById('hostAuthBtn').onclick = () => {
+  if (document.getElementById('hostCodeInput').value !== HOST_CODE) return alert('코드가 일치하지 않습니다.');
+  isHost = true;
+  hostSlideMode = true;
+  document.getElementById('hostAuthBox').innerHTML =
+    '<span class="badge ok">진행자 인증됨</span> <button onclick="toggleHostSlideView()">진행자 보드</button>';
+  applyHostVisibility();
+  renderHost();
+};
+
+onValue(ref(db, '.info/connected'), async (snap) => {
+  if (snap.val() === true) {
+    await onDisconnect(presenceRef).remove();
+    await set(presenceRef, { online: true, isHost, at: Date.now() });
+  }
+});
+
+onValue(roomRef, (snap) => {
+  const d = snap.val() || {};
+  const q3 = d.quiz3 || {};
+  if (!myName && !isHost && d.players?.[DEVICE_ID]?.name) {
+    myName = String(d.players[DEVICE_ID].name).trim();
+    localStorage.setItem('ess_name', myName);
+  }
+  state = {
+    phase: q3.phase || 'q_lobby',
+    qIndex: Number(q3.qIndex || 0),
+    timerEnd: Number(q3.timerEnd || 0),
+    answers: q3.answers || {},
+    predictPicks: q3.predictPicks || {},
+    players: d.players || {},
+    presence: d.presence || {},
+    individualScores: d.individualScores || {}
+  };
+  document.getElementById('connBadge').textContent = '실시간 연결됨 / Connected';
+  document.getElementById('connBadge').className = 'badge ok';
+  document.getElementById('phaseBadge').textContent = `단계: ${PHASE_LABELS[state.phase] || state.phase}`;
+  document.getElementById('roomBadge').textContent = `접속 ${Object.keys(state.presence).length}명 · ${ROOM}`;
+  renderPlayer();
+  if (isHost) renderHost();
+});
+
+setInterval(() => {
+  const el = document.getElementById('liveTimer');
+  if (!el || !state.timerEnd) return;
+  const rem = Math.max(0, Math.ceil((state.timerEnd - Date.now()) / 1000));
+  const m = String(Math.floor(rem / 60)).padStart(2, '0');
+  const s = String(rem % 60).padStart(2, '0');
+  el.textContent = `${m}:${s}`;
+  if (rem === 0 && state.phase === 'q_play' && !el.dataset.revealed) {
+    el.dataset.revealed = '1';
+    renderPlayer();
+  }
+}, 250);
+
+window.setPhase = (phase) => update(qRef, { phase });
+window.startQuestion = (idx) => {
+  const safeIdx = Math.max(0, Math.min(QUIZ_QUESTIONS.length - 1, idx));
+  update(qRef, { phase: 'q_play', qIndex: safeIdx, timerEnd: Date.now() + 60 * 1000 });
+};
+window.stepSlide = (delta) => {
+  if (!isHost) return;
+  if (state.phase === 'q_play') {
+    if (delta > 0 && state.qIndex < QUIZ_QUESTIONS.length - 1) return startQuestion(state.qIndex + 1);
+    if (delta < 0 && state.qIndex > 0) return startQuestion(state.qIndex - 1);
+  }
+  const idx = Math.max(0, SLIDE_ORDER.indexOf(state.phase));
+  const next = SLIDE_ORDER[Math.min(SLIDE_ORDER.length - 1, Math.max(0, idx + delta))];
+  if (next === 'q_play') startQuestion(delta < 0 ? QUIZ_QUESTIONS.length - 1 : 0);
+  else setPhase(next);
+};
+
+window.pickAnswer = async (qid, optIdx) => {
+  if (isHost || !myName) return;
+  if (state.timerEnd && Date.now() >= state.timerEnd) return;
+  await set(ref(db, `rooms/${ROOM}/quiz3/answers/${pKey(myName)}/${qid}`), optIdx);
+};
+
+window.pickPredict = async (choice) => {
+  if (isHost || !myName) return;
+  await set(ref(db, `rooms/${ROOM}/quiz3/predictPicks/${pKey(myName)}`), { name: myName, choice, at: Date.now() });
+};
+
+function getBasePart1And2(entry) {
+  const p1 = entry.part1Score !== undefined ? Number(entry.part1Score) : Number(entry.total || 0);
+  const g2 = Number(entry.mg2Score || 0);
+  const g2Bonus = Number(entry.mg2BonusScore || 0);
+  return Number((p1 + g2 + g2Bonus).toFixed(1));
+}
+
+function computeQuizScoresMap() {
+  const indiv = state.individualScores || {};
+  const players = state.players || {};
+  const keys = new Set([...Object.keys(indiv), ...Object.values(players).map(p => pKey(p.name))]);
+
+  const out = {};
+  for (const k of keys) {
+    const ansMap = state.answers?.[k] || {};
+    const correct = QUIZ_QUESTIONS.reduce((acc, q) => acc + (Number(ansMap[q.id]) === q.ans ? 1 : 0), 0);
+    const pick = state.predictPicks?.[k]?.choice || 'none';
+    const passed8 = correct >= 8;
+    const bonus = pick === 'yes' ? (passed8 ? 3 : -3) : 0;
+    const name = indiv[k]?.name || decodeURIComponent(k);
+    out[k] = { key: k, name, correct, passed8, pick, bonus };
+  }
+  return out;
+}
+
+window.gradeAndFinalizeQuiz = async () => {
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
+  const quizMap = computeQuizScoresMap();
+
+  for (const [k, qRow] of Object.entries(quizMap)) {
+    if (!indiv[k]) {
+      indiv[k] = { name: qRow.name, teamName: '미배정', part1Score: 0, mg2Score: 0, mg2BonusScore: 0, adj: 0, total: 0 };
     }
+    const base12 = getBasePart1And2(indiv[k]);
+    const adj = Number(indiv[k].adj || 0);
+    indiv[k].mg3Score = qRow.correct;
+    indiv[k].mg3PredictPick = qRow.pick;
+    indiv[k].mg3PredictBonus = qRow.bonus;
+    indiv[k].total = Number((base12 + qRow.correct + qRow.bonus + adj).toFixed(1));
+  }
 
-    function loadState() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (!parsed || !Array.isArray(parsed.players)) return defaultState();
-        return { ...defaultState(), ...parsed };
-      } catch {
-        return defaultState();
-      }
-    }
+  await update(roomRef, { individualScores: indiv });
+  await update(qRef, { phase: 'q_final' });
+  alert('3부 채점 및 선택 5 예측(+3 / -3, 안 함 0) 정산이 완료되었습니다!');
+};
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+window.saveManualAdj = async (key) => {
+  const adj = Number(document.getElementById(`qAdj_${key}`)?.value ?? 0);
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
+  const cur = indiv[key] || { name: decodeURIComponent(key), part1Score: 0, mg2Score: 0, mg2BonusScore: 0, mg3Score: 0, mg3PredictBonus: 0, adj: 0, total: 0 };
+  cur.adj = adj;
+  cur.total = Number((getBasePart1And2(cur) + Number(cur.mg3Score || 0) + Number(cur.mg3PredictBonus || 0) + adj).toFixed(1));
+  indiv[key] = cur;
+  await update(roomRef, { individualScores: indiv });
+};
 
-    function mergePlayersFromQuery() {
-      const params = new URLSearchParams(window.location.search);
-      const raw = params.get('players');
-      if (!raw) return;
-      const incoming = raw.split(',').map(s => decodeURIComponent(s).trim()).filter(Boolean);
-      if (incoming.length === 0) return;
-      incoming.forEach(name => {
-        if (!state.players.includes(name)) state.players.push(name);
-      });
-      state.currentPlayer = incoming[0];
-      saveState();
-    }
+function renderSlideNav() {
+  const nav = document.getElementById('slideNavBar');
+  const show = isHost && hostSlideMode;
+  nav.style.display = show ? 'flex' : 'none';
+  if (!show) return;
+  const idx = Math.max(0, SLIDE_ORDER.indexOf(state.phase));
+  document.getElementById('slidePosLabel').textContent =
+    state.phase === 'q_play'
+      ? `문항 Q${state.qIndex + 1} / ${QUIZ_QUESTIONS.length}`
+      : `${idx + 1} / ${SLIDE_ORDER.length} · ${PHASE_LABELS[state.phase] || state.phase}`;
+  document.getElementById('prevSlideBtn').disabled = state.phase === 'q_lobby';
+  document.getElementById('nextSlideBtn').disabled = state.phase === 'q_final';
+}
 
-    let state = loadState();
-    mergePlayersFromQuery();
+function renderPlayer() {
+  const el = document.getElementById('playerStage');
+  const p = state.phase;
 
-    let idx = 0;
-    let left = QUESTION_SEC;
-    let timerId = null;
-    let paused = false;
+  if (p === 'q_lobby') {
+    const entry = myName ? state.individualScores?.[pKey(myName)] : null;
+    const base = entry ? getBasePart1And2(entry) : 0;
+    el.innerHTML = `<div class="hero">
+      <h1>3부 · 개인전 퀴즈</h1>
+      <p class="en">Part 3 · Individual Finale Quiz</p>
+      <p class="mut">위성지구과학연구실 &amp; 지구생태학연구실 · Part 1+2 누적 점수 연동</p>
+      ${myName ? `<p class="ok-txt" style="margin-top:10px">${myName}님 연동 완료 (Part 1+2: <b>${base}점</b>)</p>` : `<p class="mut" style="margin-top:10px">등록 정보 동기화 중…</p>`}
+    </div>`;
+    renderSlideNav(); return;
+  }
 
-    function fmt(s) {
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
+  if (p === 'q_rules') {
+    el.innerHTML = `<div class="hero">
+      <h1>3부 규칙 안내</h1>
+      <p class="en">Part 3 Rules</p>
+      <div class="q-item" style="max-width:780px;margin:14px auto;text-align:left;line-height:1.7">
+        <p>• 4지선다 퀴즈 <b>${QUIZ_QUESTIONS.length}문항</b>: 문항당 <b>1분</b> 제한, 종료 시 정답 공개 · 정답당 <b>+1점</b></p>
+        <p>• 선택 5 (점수 예측): 총 15문제 기준 <b>8문제 이상 맞출 것 같다?</b> 예측한다(성공 <b>+3점</b> / 실패 <b>-3점</b>), 안 한다(<b>0점</b>)</p>
+        <p>• 최종 총점 = <b>Part 1 + Game 2 + 3부 정답 + 선택 5 보너스</b></p>
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
 
-    function ensurePlayerAnswers(p) {
-      if (!state.answers[p]) state.answers[p] = Array(QUESTIONS.length).fill(null);
-      return state.answers[p];
-    }
+  if (p === 'q_choice5') {
+    const mine = myName ? state.predictPicks?.[pKey(myName)]?.choice : '';
+    const canPick = !isHost && Boolean(myName);
+    el.innerHTML = `<div class="hero">
+      <h1>선택 5 · 점수 예측</h1>
+      <p class="en">Choice 5 · Score Prediction</p>
+      <h2 style="margin:14px 0">총 15문제 중 8문제 이상 맞출 것 같다! 예측하시겠습니까?</h2>
+      <p class="mut">예측한다: 성공 +3점 / 실패 -3점 · 안 한다: 0점</p>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="${mine === 'yes' ? 'pri' : ''}" ${canPick ? '' : 'disabled'} onclick="pickPredict('yes')">예측한다 / Predict (+3 / -3)</button>
+        <button class="${mine === 'no' ? 'warn' : ''}" ${canPick ? '' : 'disabled'} onclick="pickPredict('no')">안 한다 / Pass (0점)</button>
+      </div>
+      ${mine ? `<p class="ok-txt" style="margin-top:12px">선택 완료: <b>${mine === 'yes' ? '예측한다' : '안 한다'}</b></p>` : ''}
+    </div>`;
+    renderSlideNav(); return;
+  }
 
-    function renderPlayerSelect() {
-      const sel = document.getElementById('player-select');
-      sel.innerHTML = state.players
-        .map(p => `<option value="${p}" ${p === state.currentPlayer ? 'selected' : ''}>${p}</option>`)
-        .join('');
-    }
+  if (p === 'q_play') {
+    const q = QUIZ_QUESTIONS[state.qIndex] || QUIZ_QUESTIONS[0];
+    const mine = myName ? state.answers?.[pKey(myName)]?.[q.id] : undefined;
+    const isEnded = Boolean(state.timerEnd && Date.now() >= state.timerEnd);
+    const canPick = !isHost && Boolean(myName) && !isEnded;
+    const ansLabel = `${q.ans + 1}번 (${q.opts[q.ans]})`;
+    const imgHtml = isEnded && q.aImg
+      ? `<img class="quiz-img" src="${q.aImg}" alt="Q${state.qIndex + 1} 정답" onerror="this.style.display='none'" />`
+      : q.qImg
+        ? `<img class="quiz-img" src="${q.qImg}" alt="Q${state.qIndex + 1} 문제" onerror="this.style.display='none'" />`
+        : '';
+    const resultHtml = !isEnded
+      ? (mine !== undefined ? `<p class="ok-txt" style="margin-top:12px">선택 완료: ${mine + 1}번 (1분 종료 후 정답 공개)</p>` : '')
+      : `<div class="q-item" style="margin-top:12px">
+          <b class="ok-txt">정답 공개 / Answer: ${ansLabel}</b>
+          ${mine === undefined ? '<div class="mut">미제출</div>' : mine === q.ans ? '<div class="ok-txt">정답입니다! (+1점)</div>' : `<div class="bad-txt">오답입니다. (선택: ${mine + 1}번)</div>`}
+        </div>`;
+    el.innerHTML = `<div class="row" style="justify-content:space-between">
+      <b>Q${state.qIndex + 1} / ${QUIZ_QUESTIONS.length}</b>
+      <span id="liveTimer" class="timer">${isEnded ? '00:00' : '01:00'}</span>
+    </div>
+    <div class="q-item" style="margin-top:10px">
+      <h3 style="margin:0 0 8px">${q.qKo}<span class="en-sub">${q.qEn}</span></h3>
+      ${imgHtml}
+      <div class="opts">${q.opts.map((opt, idx) =>
+        `<button class="opt-btn ${mine === idx ? 'pri' : ''}" ${canPick ? '' : 'disabled'} onclick="pickAnswer('${q.id}', ${idx})">${idx + 1}. ${opt}</button>`
+      ).join('')}</div>
+      ${resultHtml}
+    </div>`;
+    renderSlideNav(); return;
+  }
 
-    function addPlayer() {
-      const input = document.getElementById('new-player-name');
-      const name = input.value.trim();
-      if (!name) return;
-      if (!state.players.includes(name)) state.players.push(name);
-      state.currentPlayer = name;
-      ensurePlayerAnswers(name);
-      input.value = '';
-      saveState();
-      renderPlayerSelect();
-      renderQ();
-      renderBoard();
-    }
+  if (p === 'q_quiz_rank') {
+    const quizRows = Object.values(computeQuizScoresMap()).sort((a, b) => b.correct - a.correct);
+    el.innerHTML = `<h2>3부 퀴즈 순위</h2>` + quizRows.map((r, i) =>
+      `<div class="q-item rank-row"><div><b>${i + 1}위. ${r.name}</b> <span class="mut">${r.passed8 ? '· 8문제 이상 달성' : ''}</span></div><div class="rank-score">${r.correct}점</div></div>`
+    ).join('');
+    renderSlideNav(); return;
+  }
 
-    function switchPlayer() {
-      state.currentPlayer = document.getElementById('player-select').value;
-      ensurePlayerAnswers(state.currentPlayer);
-      saveState();
-      renderQ();
-      renderBoard();
-    }
+  if (p === 'q_final') {
+    const indiv = state.individualScores || {};
+    const rows = Object.entries(indiv).map(([k, e]) => ({
+      name: e.name || decodeURIComponent(k),
+      base12: getBasePart1And2(e),
+      q3: Number(e.mg3Score || 0),
+      bonus: Number(e.mg3PredictBonus || 0),
+      adj: Number(e.adj || 0),
+      total: Number(e.total ?? (getBasePart1And2(e) + Number(e.mg3Score || 0) + Number(e.mg3PredictBonus || 0) + Number(e.adj || 0)))
+    })).sort((a, b) => b.total - a.total);
+    el.innerHTML = `<h2>최종 개인 점수 (Part 1 + Game 2 + 3부)</h2>` + (rows.length
+      ? rows.map((r, i) => `<div class="q-item rank-row"><div><b>${i + 1}위. ${r.name}</b>
+          <div class="mut">Part 1+2: ${r.base12} · 3부: +${r.q3} · 선택5: ${r.bonus >= 0 ? '+' : ''}${r.bonus} · 보정: ${r.adj >= 0 ? '+' : ''}${r.adj}</div></div>
+          <div class="rank-score">${r.total}점</div></div>`).join('')
+      : '<p class="mut">점수 데이터가 없습니다.</p>');
+    renderSlideNav();
+  }
+}
 
-    function startAutoTimer() {
-      clearInterval(timerId);
-      paused = false;
-      left = QUESTION_SEC;
-      document.getElementById('pause-btn').textContent = '일시정지';
-      document.getElementById('timer').textContent = fmt(left);
+function renderHost() {
+  document.querySelectorAll('[data-phase]').forEach(b => b.classList.toggle('pri', b.dataset.phase === state.phase));
+  document.getElementById('qJumpButtons').innerHTML = QUIZ_QUESTIONS.map((q, i) =>
+    `<button class="${state.phase === 'q_play' && state.qIndex === i ? 'pri' : ''}" onclick="startQuestion(${i})">Q${i + 1}</button>`
+  ).join('');
+  const curQ = QUIZ_QUESTIONS[state.qIndex] || QUIZ_QUESTIONS[0];
+  document.getElementById('qAnswerKeyBox').textContent = `현재 Q${state.qIndex + 1} 정답: ${curQ.ans + 1}번 (${curQ.opts[curQ.ans]})`;
 
-      timerId = setInterval(() => {
-        if (paused) return;
-        if (left > 0) {
-          left--;
-          document.getElementById('timer').textContent = fmt(left);
-        } else {
-          clearInterval(timerId);
-          timerId = null;
-          revealCurrent();
-          if (document.getElementById('auto-advance').checked && idx < QUESTIONS.length - 1) {
-            setTimeout(() => { idx++; renderQ(); startAutoTimer(); }, 1800);
-          }
-        }
-      }, 1000);
-    }
+  const quizMap = computeQuizScoresMap();
+  const pickCnt = Object.values(state.predictPicks || {}).filter(x => x?.choice === 'yes' || x?.choice === 'no').length;
+  document.getElementById('qProgressText').textContent = `선택 5 예측 제출: ${pickCnt}명`;
 
-    function togglePauseTimer() {
-      paused = !paused;
-      document.getElementById('pause-btn').textContent = paused ? '재개' : '일시정지';
-    }
+  const indiv = state.individualScores || {};
+  const rows = Object.values(quizMap).map((qRow) => {
+    const e = indiv[qRow.key] || {};
+    const base12 = getBasePart1And2(e);
+    const adj = Number(e.adj || 0);
+    const total = Number(e.total ?? (base12 + qRow.correct + qRow.bonus + adj));
+    return { ...qRow, base12, adj, total };
+  }).sort((a, b) => b.total - a.total || b.correct - a.correct);
 
-    function getPlayerStats(p) {
-      const arr = ensurePlayerAnswers(p);
-      const answered = arr.filter(Boolean).length;
-      const correct = arr.filter(x => x && x.correct).length;
-      const score = arr.reduce((sum, x) => sum + (x ? x.score : 0), 0);
-      return { answered, correct, score };
-    }
+  document.getElementById('quizScoreBody').innerHTML = rows.length
+    ? rows.map((r, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><b>${r.name}</b></td>
+        <td>${r.base12}</td>
+        <td>+${r.correct}</td>
+        <td>${r.pick === 'yes' ? '예측함' : r.pick === 'no' ? '안 함' : '-'}</td>
+        <td>${r.bonus >= 0 ? '+' : ''}${r.bonus}</td>
+        <td><input id="qAdj_${r.key}" class="mini" type="number" step="0.5" value="${r.adj}" /></td>
+        <td><b>${r.total}</b></td>
+        <td><button onclick="saveManualAdj('${r.key}')">반영</button></td>
+      </tr>`).join('')
+    : `<tr><td colspan="9" class="mut">참가자 데이터가 없습니다.</td></tr>`;
+}
 
-    function renderQ() {
-      const item = QUESTIONS[idx];
-      const mode = document.getElementById('mode-select').value;
-      const p = state.currentPlayer;
-      const arr = ensurePlayerAnswers(p);
-      const rec = arr[idx];
-
-      document.getElementById('q-index').textContent = `Q${idx + 1} / ${QUESTIONS.length}`;
-      document.getElementById('q-domain').textContent = item.domain;
-      document.getElementById('q-type').textContent = item.type;
-      document.getElementById('q-title').textContent = item.q;
-
-      const stats = getPlayerStats(p);
-      document.getElementById('player-score').textContent = `개인 누적 ${stats.score}점`;
-      document.getElementById('player-progress').textContent = `${stats.answered} / ${QUESTIONS.length} 풀이`;
-      document.getElementById('q-status-text').textContent = rec
-        ? `제출 완료 (${rec.correct ? '정답' : '오답'} · +${rec.score}점)`
-        : '아직 미제출 (1회만 점수 반영)';
-
-      const box = document.getElementById('options');
-      box.className = item.type === 'OX' ? 'options ox' : 'options';
-      box.innerHTML = item.opts.map((opt, i) => {
-        const label = item.type === 'OX' ? opt : `${['①','②','③','④'][i]} ${opt}`;
-        let cls = 'opt-btn';
-        if (rec && rec.pick === i) cls += ' selected';
-        if ((mode === 'host' || (rec && rec.revealed))) {
-          if (i === item.ans) cls += ' correct';
-          else if (rec && rec.pick === i) cls += ' wrong';
-        }
-        const disabled = rec ? 'disabled' : '';
-        return `<button class="${cls}" ${disabled} onclick="pickOpt(${i})">${label}</button>`;
-      }).join('');
-
-      const exp = document.getElementById('explain');
-      if (rec && rec.revealed) {
-        exp.innerHTML = `<strong>정답:</strong> ${item.opts[item.ans]} · ${item.exp}`;
-        exp.classList.add('show');
-      } else {
-        exp.classList.remove('show');
-      }
-    }
-
-    function pickOpt(i) {
-      const p = state.currentPlayer;
-      const arr = ensurePlayerAnswers(p);
-      if (arr[idx]) return;
-      const item = QUESTIONS[idx];
-      const correct = i === item.ans;
-      const speedBonus = Math.round((left / QUESTION_SEC) * 50);
-      const score = correct ? 100 + speedBonus : 0;
-      arr[idx] = { pick: i, score, correct, revealed: false };
-      saveState();
-      renderQ();
-      renderBoard();
-    }
-
-    function revealCurrent() {
-      const p = state.currentPlayer;
-      const arr = ensurePlayerAnswers(p);
-      const item = QUESTIONS[idx];
-      arr[idx] = arr[idx] || { pick: null, score: 0, correct: false, revealed: true };
-      arr[idx].revealed = true;
-      saveState();
-      const exp = document.getElementById('explain');
-      exp.innerHTML = `<strong>정답:</strong> ${item.opts[item.ans]} · ${item.exp}`;
-      exp.classList.add('show');
-      renderQ();
-    }
-
-    function prevQ() { if (idx > 0) { idx--; renderQ(); startAutoTimer(); } }
-    function nextQ() { if (idx < QUESTIONS.length - 1) { idx++; renderQ(); startAutoTimer(); } }
-
-    function toggleBoard() {
-      document.getElementById('board-card').classList.toggle('hidden');
-      renderBoard();
-    }
-
-    function renderBoard() {
-      const rows = state.players
-        .map(p => ({ name: p, ...getPlayerStats(p) }))
-        .sort((a, b) => b.score - a.score);
-      const tbody = document.getElementById('board-body');
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${r.name}</strong></td>
-          <td>${r.answered} / 20</td>
-          <td>${r.correct} / 20</td>
-          <td><strong>${r.score}</strong></td>
-        </tr>
-      `).join('');
-    }
-
-    function resetAllScores() {
-      state.answers = {};
-      saveState();
-      renderQ();
-      renderBoard();
-    }
-
-    function copyCSV() {
-      const rows = state.players.map(p => {
-        const s = getPlayerStats(p);
-        return `${p},${s.answered},${s.correct},${s.score}`;
-      });
-      navigator.clipboard.writeText(['player,answered,correct,score', ...rows].join('\n'))
-        .then(() => alert('CSV가 복사되었습니다.'));
-    }
-
-    renderPlayerSelect();
-    renderQ();
-    renderBoard();
-    startAutoTimer();
-  </script>
+renderPlayer();
+</script>
 </body>
 </html>
