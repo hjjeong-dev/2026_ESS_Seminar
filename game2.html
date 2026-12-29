@@ -7,7 +7,7 @@
   <style>
     :root { --bg:#0b1020; --card:#131b33; --line:#29365c; --txt:#eef2ff; --mut:#9fb0d9; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --danger:#dc2626; }
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1180px;margin:0 auto;padding:20px}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
     .badge{padding:6px 12px;border-radius:999px;background:#1b2645;border:1px solid var(--line);font-size:13px}
     .badge.ok{border-color:var(--ok);color:#86efac}
@@ -15,7 +15,7 @@
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
     button,input,select{background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
-    input.mini{width:76px;padding:6px 8px}
+    input.mini{width:74px;padding:6px 8px}
     button{cursor:pointer;font-weight:600} button.pri{background:#2563eb;border-color:#3b82f6}
     button.warn{background:#78350f;border-color:#f59e0b} button.danger{background:#7f1d1d;border-color:#dc2626}
     button:disabled{opacity:.45;cursor:not-allowed}
@@ -68,7 +68,7 @@
   <!-- 진행자 보드 -->
   <div class="card" id="hostCard" style="display:none">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">진행자 보드 — Game 2 (4팀 대결 · Game 1~3 수동 채점)<span class="en-sub">Host Board — Game 2 (4-Team Battle · Manual Scoring)</span></h3>
+      <h3 style="margin:0">진행자 보드 — Game 2 (팀 합산 후 5/3/1/0 배분 + 개인 보너스)<span class="en-sub">Host Board — Game 2 (Team Total Ranking 5/3/1/0 + Individual Bonus)</span></h3>
       <div class="row">
         <button class="warn" onclick="setPhase('g2_lobby')">대기로 복귀 / Back to Lobby</button>
         <button onclick="toggleHostSlideView()">슬라이드 화면 보기 / Slide View</button>
@@ -83,54 +83,55 @@
       <button data-phase="g2_teams" onclick="setPhase('g2_teams')">5. 4팀 공개</button>
       <button data-phase="g2_motto" onclick="setPhase('g2_motto')">6. 팀 구호</button>
       <button data-phase="g2_intro_emoji" onclick="setPhase('g2_intro_emoji')">G1 설명</button>
-      <button data-phase="g2_q1_q" onclick="setPhase('g2_q1_q')">G1 Q1</button>
-      <button data-phase="g2_q1_a" onclick="setPhase('g2_q1_a')">G1 A1</button>
-      <button data-phase="g2_q2_q" onclick="setPhase('g2_q2_q')">G1 Q2</button>
-      <button data-phase="g2_q2_a" onclick="setPhase('g2_q2_a')">G1 A2</button>
-      <button data-phase="g2_q3_q" onclick="setPhase('g2_q3_q')">G1 Q3</button>
-      <button data-phase="g2_q3_a" onclick="setPhase('g2_q3_a')">G1 A3</button>
-      <button data-phase="g2_q4_q" onclick="setPhase('g2_q4_q')">G1 Q4</button>
-      <button data-phase="g2_q4_a" onclick="setPhase('g2_q4_a')">G1 A4</button>
-      <button data-phase="g2_q5_q" onclick="setPhase('g2_q5_q')">G1 Q5</button>
-      <button data-phase="g2_q5_a" onclick="setPhase('g2_q5_a')">G1 A5</button>
+      <button data-phase="g2_q1_q" onclick="setPhase('g2_q1_q')">G1 Q1</button><button data-phase="g2_q1_a" onclick="setPhase('g2_q1_a')">G1 A1</button>
+      <button data-phase="g2_q2_q" onclick="setPhase('g2_q2_q')">G1 Q2</button><button data-phase="g2_q2_a" onclick="setPhase('g2_q2_a')">G1 A2</button>
+      <button data-phase="g2_q3_q" onclick="setPhase('g2_q3_q')">G1 Q3</button><button data-phase="g2_q3_a" onclick="setPhase('g2_q3_a')">G1 A3</button>
+      <button data-phase="g2_q4_q" onclick="setPhase('g2_q4_q')">G1 Q4</button><button data-phase="g2_q4_a" onclick="setPhase('g2_q4_a')">G1 A4</button>
+      <button data-phase="g2_q5_q" onclick="setPhase('g2_q5_q')">G1 Q5</button><button data-phase="g2_q5_a" onclick="setPhase('g2_q5_a')">G1 A5</button>
       <button data-phase="g2_intro_tongue" onclick="setPhase('g2_intro_tongue')">G2 설명</button>
       <button data-phase="g2_tongue_q" onclick="setPhase('g2_tongue_q')">G2 문제</button>
       <button data-phase="g2_intro_logo" onclick="setPhase('g2_intro_logo')">G3 설명</button>
-      <button data-phase="g3_q1_q" onclick="setPhase('g3_q1_q')">G3 Q1</button>
-      <button data-phase="g3_q1_a" onclick="setPhase('g3_q1_a')">G3 A1</button>
-      <button data-phase="g3_q2_q" onclick="setPhase('g3_q2_q')">G3 Q2</button>
-      <button data-phase="g3_q2_a" onclick="setPhase('g3_q2_a')">G3 A2</button>
-      <button data-phase="g3_q3_q" onclick="setPhase('g3_q3_q')">G3 Q3</button>
-      <button data-phase="g3_q3_a" onclick="setPhase('g3_q3_a')">G3 A3</button>
-      <button data-phase="g3_q4_q" onclick="setPhase('g3_q4_q')">G3 Q4</button>
-      <button data-phase="g3_q4_a" onclick="setPhase('g3_q4_a')">G3 A4</button>
-      <button data-phase="g3_q5_q" onclick="setPhase('g3_q5_q')">G3 Q5</button>
-      <button data-phase="g3_q5_a" onclick="setPhase('g3_q5_a')">G3 A5</button>
-      <button data-phase="g2_tally" onclick="setPhase('g2_tally')">집계 중</button>
-      <button data-phase="g2_rank" onclick="setPhase('g2_rank')">누적 순위</button>
+      <button data-phase="g3_q1_q" onclick="setPhase('g3_q1_q')">G3 Q1</button><button data-phase="g3_q1_a" onclick="setPhase('g3_q1_a')">G3 A1</button>
+      <button data-phase="g3_q2_q" onclick="setPhase('g3_q2_q')">G3 Q2</button><button data-phase="g3_q2_a" onclick="setPhase('g3_q2_a')">G3 A2</button>
+      <button data-phase="g3_q2_who" onclick="setPhase('g3_q2_who')">G3 Q2 출제자</button>
+      <button data-phase="g3_q3_q" onclick="setPhase('g3_q3_q')">G3 Q3</button><button data-phase="g3_q3_a" onclick="setPhase('g3_q3_a')">G3 A3</button>
+      <button data-phase="g3_q4_q" onclick="setPhase('g3_q4_q')">G3 Q4</button><button data-phase="g3_q4_a" onclick="setPhase('g3_q4_a')">G3 A4</button>
+      <button data-phase="g3_q5_q" onclick="setPhase('g3_q5_q')">G3 Q5</button><button data-phase="g3_q5_a" onclick="setPhase('g3_q5_a')">G3 A5</button>
+      <button data-phase="g2_intro_song" onclick="setPhase('g2_intro_song')">G4 설명</button>
+      <button data-phase="g4_q1_q" onclick="setPhase('g4_q1_q')">G4 Q1</button><button data-phase="g4_q1_a" onclick="setPhase('g4_q1_a')">G4 A1</button>
+      <button data-phase="g4_q2_q" onclick="setPhase('g4_q2_q')">G4 Q2</button><button data-phase="g4_q2_a" onclick="setPhase('g4_q2_a')">G4 A2</button>
+      <button data-phase="g4_q3_q" onclick="setPhase('g4_q3_q')">G4 Q3</button><button data-phase="g4_q3_a" onclick="setPhase('g4_q3_a')">G4 A3</button>
+      <button data-phase="g2_tally" onclick="setPhase('g2_tally')">집계/팀순위</button>
+      <button data-phase="g2_rank" onclick="setPhase('g2_rank')">최종 개인점수</button>
       <button data-phase="to_mg3" onclick="setPhase('to_mg3')">Game 3 이동</button>
     </div>
 
     <div class="q-item">
-      <b>선택 3 / 3-1 제출 현황<span class="en-sub">Choice 3 / 3-1 Submission Status</span></b>
+      <b>선택 3 / 3-1 &amp; G3 Q2 출제자 양자택일 현황<span class="en-sub">Submissions: Choice 3 / 3-1 / G3 Q2 Author Bonus</span></b>
       <div id="c3Progress" class="mut" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px">
+        <span class="mut">G3 Q2 정답 출제자:</span>
+        <button class="${state.q2AuthorAnswer==='yihyun'?'pri':''}" onclick="setQ2AuthorAnswer('yihyun')">Yihyun (이현)</button>
+        <button class="${state.q2AuthorAnswer==='heejung'?'pri':''}" onclick="setQ2AuthorAnswer('heejung')">희정 (Hee-Jeong)</button>
+        <button class="warn" onclick="applyQ2AuthorBonus()">출제자 정답자 +1점 반영 / Apply +1pt</button>
+      </div>
     </div>
 
     <div class="q-item">
-      <b>4팀 수동 점수 입력 (Game 1 · Game 2 잰말놀이 2점 · Game 3 로고 각 1점)<span class="en-sub">Manual Team Scores (G1 · G2 Tongue Twister 2pts · G3 Logo 1pt each)</span></b>
+      <b>4팀 수동 점수 입력 → 팀전 총점 순위대로 5, 3, 1, 0 배분<span class="en-sub">Manual Team Scores → Rank Tier Distribution (5, 3, 1, 0)</span></b>
       <div class="row" style="margin:8px 0">
-        <button class="pri" onclick="applyG2Scores()">Game 2 점수 반영 &amp; 순위 공개 / Apply Scores</button>
+        <button class="pri" onclick="applyG2Scores()">팀 합산 순위(5/3/1/0) 반영 &amp; 개인점수 확정 / Apply</button>
       </div>
       <table>
         <thead>
           <tr>
-            <th>팀명 / Team</th>
-            <th>그룹</th>
-            <th>인원</th>
-            <th>Game 1 점수(수동)</th>
-            <th>Game 2 잰말(2점)</th>
-            <th>Game 3 로고 정답수(1점/개)</th>
-            <th>Game 2 합계</th>
+            <th>팀명</th><th>그룹</th><th>인원</th>
+            <th>G1 이모지(수동)</th>
+            <th>G2 잰말(2점)</th>
+            <th>G3 로고(1점/개)</th>
+            <th>G4 노래(1점/개)</th>
+            <th>팀 합계</th>
+            <th>배분(5/3/1/0)</th>
           </tr>
         </thead>
         <tbody id="g2TeamScoreBody"></tbody>
@@ -138,9 +139,9 @@
     </div>
 
     <div class="q-item">
-      <b>개인 누적 점수 (Part 1 + Game 2)<span class="en-sub">Individual Cumulative Scores (Part 1 + Game 2)</span></b>
+      <b>개인 누적 점수 (Part 1 + Game 2 순위배분 + G3 Q2 보너스)<span class="en-sub">Individual Cumulative Scores</span></b>
       <table style="margin-top:8px">
-        <thead><tr><th>순위</th><th>이름</th><th>Game 2 팀</th><th>Part 1</th><th>Game 2</th><th>누적 총점</th></tr></thead>
+        <thead><tr><th>순위</th><th>이름</th><th>Game 2 팀</th><th>Part 1</th><th>G2 팀배분</th><th>G2 보너스</th><th>누적 총점</th></tr></thead>
         <tbody id="g2IndivBody"></tbody>
       </table>
     </div>
@@ -167,6 +168,7 @@ const TEAM_DEFS = [
   { key:'teamC', name:'Team C', group:'B' },
   { key:'teamD', name:'Team D', group:'B' }
 ];
+const TIER_POINTS = [5, 3, 1, 0];
 
 const SLIDE_META = {
   g2_q1_q: { title:'Game 1 · Q1. 이모지로 영화 제목 맞추기 (문제) / Emoji Movie Quiz Q1 (Question)', img:'./02_1_1.jpg' },
@@ -189,18 +191,26 @@ const SLIDE_META = {
   g3_q4_q: { title:'Game 3 · Q4. 로고 맞추기 (문제) / Logo Quiz Q4 (Question)', img:'./03_4_1.jpg' },
   g3_q4_a: { title:'Game 3 · Q4. 로고 맞추기 (정답) / Logo Quiz Q4 (Answer)', img:'./03_4_2.jpg' },
   g3_q5_q: { title:'Game 3 · Q5. 로고 맞추기 (문제) / Logo Quiz Q5 (Question)', img:'./03_5_1.jpg' },
-  g3_q5_a: { title:'Game 3 · Q5. 로고 맞추기 (정답) / Logo Quiz Q5 (Answer)', img:'./03_5_2.jpg' }
+  g3_q5_a: { title:'Game 3 · Q5. 로고 맞추기 (정답) / Logo Quiz Q5 (Answer)', img:'./03_5_2.jpg' },
+
+  g4_q1_q: { title:'Game 4 · Q1. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q1 (Lyrics)', img:'./04_1_1.jpg' },
+  g4_q1_a: { title:'Game 4 · Q1. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q1 (Answer)', img:'./04_1_2.jpg' },
+  g4_q2_q: { title:'Game 4 · Q2. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q2 (Lyrics)', img:'./04_2_1.jpg' },
+  g4_q2_a: { title:'Game 4 · Q2. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q2 (Answer)', img:'./04_2_2.jpg' },
+  g4_q3_q: { title:'Game 4 · Q3. 노래 제목 맞추기 — 가사 (문제) / Song Quiz Q3 (Lyrics)', img:'./04_3_1.jpg' },
+  g4_q3_a: { title:'Game 4 · Q3. 노래 제목 맞추기 — 제목 공개 (정답) / Song Quiz Q3 (Answer)', img:'./04_3_2.jpg' }
 };
 
 const SLIDE_ORDER = [
   'g2_lobby', 'g2_guide', 'choice3', 'choice3_1', 'g2_teams', 'g2_motto',
   'g2_intro_emoji',
-  'g2_q1_q', 'g2_q1_a', 'g2_q2_q', 'g2_q2_a', 'g2_q3_q', 'g2_q3_a',
-  'g2_q4_q', 'g2_q4_a', 'g2_q5_q', 'g2_q5_a',
+  'g2_q1_q', 'g2_q1_a', 'g2_q2_q', 'g2_q2_a', 'g2_q3_q', 'g2_q3_a', 'g2_q4_q', 'g2_q4_a', 'g2_q5_q', 'g2_q5_a',
   'g2_intro_tongue', 'g2_tongue_q',
   'g2_intro_logo',
-  'g3_q1_q', 'g3_q1_a', 'g3_q2_q', 'g3_q2_a', 'g3_q3_q', 'g3_q3_a',
-  'g3_q4_q', 'g3_q4_a', 'g3_q5_q', 'g3_q5_a',
+  'g3_q1_q', 'g3_q1_a', 'g3_q2_q', 'g3_q2_a', 'g3_q2_who',
+  'g3_q3_q', 'g3_q3_a', 'g3_q4_q', 'g3_q4_a', 'g3_q5_q', 'g3_q5_a',
+  'g2_intro_song',
+  'g4_q1_q', 'g4_q1_a', 'g4_q2_q', 'g4_q2_a', 'g4_q3_q', 'g4_q3_a',
   'g2_tally', 'g2_rank', 'to_mg3'
 ];
 
@@ -209,14 +219,14 @@ const PHASE_LABELS = {
   choice3_1:'4. 선택 3-1 / Choice 3-1', g2_teams:'5. 4팀 공개 / Teams', g2_motto:'6. 팀 구호 / Motto',
   g2_intro_emoji:'Game 1 설명',
   g2_q1_q:'G1 Q1 문제', g2_q1_a:'G1 Q1 정답', g2_q2_q:'G1 Q2 문제', g2_q2_a:'G1 Q2 정답',
-  g2_q3_q:'G1 Q3 문제', g2_q3_a:'G1 Q3 정답', g2_q4_q:'G1 Q4 문제', g2_q4_a:'G1 Q4 정답',
-  g2_q5_q:'G1 Q5 문제', g2_q5_a:'G1 Q5 정답',
+  g2_q3_q:'G1 Q3 문제', g2_q3_a:'G1 Q3 정답', g2_q4_q:'G1 Q4 문제', g2_q4_a:'G1 Q4 정답', g2_q5_q:'G1 Q5 문제', g2_q5_a:'G1 Q5 정답',
   g2_intro_tongue:'Game 2 설명', g2_tongue_q:'Game 2 잰말놀이',
   g2_intro_logo:'Game 3 설명',
-  g3_q1_q:'G3 Q1 문제', g3_q1_a:'G3 Q1 정답', g3_q2_q:'G3 Q2 문제', g3_q2_a:'G3 Q2 정답',
-  g3_q3_q:'G3 Q3 문제', g3_q3_a:'G3 Q3 정답', g3_q4_q:'G3 Q4 문제', g3_q4_a:'G3 Q4 정답',
-  g3_q5_q:'G3 Q5 문제', g3_q5_a:'G3 Q5 정답',
-  g2_tally:'집계 중 / Tally', g2_rank:'누적 순위 / Ranks', to_mg3:'Game 3 이동'
+  g3_q1_q:'G3 Q1 문제', g3_q1_a:'G3 Q1 정답', g3_q2_q:'G3 Q2 문제', g3_q2_a:'G3 Q2 정답', g3_q2_who:'G3 Q2 출제자 양자택일',
+  g3_q3_q:'G3 Q3 문제', g3_q3_a:'G3 Q3 정답', g3_q4_q:'G3 Q4 문제', g3_q4_a:'G3 Q4 정답', g3_q5_q:'G3 Q5 문제', g3_q5_a:'G3 Q5 정답',
+  g2_intro_song:'Game 4 설명',
+  g4_q1_q:'G4 Q1 가사', g4_q1_a:'G4 Q1 정답', g4_q2_q:'G4 Q2 가사', g4_q2_a:'G4 Q2 정답', g4_q3_q:'G4 Q3 가사', g4_q3_a:'G4 Q3 정답',
+  g2_tally:'집계/팀순위', g2_rank:'최종 개인점수', to_mg3:'Game 3 이동'
 };
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -235,9 +245,12 @@ let state = {
   presence:{},
   c3:{},
   c31:{},
+  q2AuthorVotes:{},
+  q2AuthorAnswer:'',
   g1Scores: emptyTeamMap(),
   tongueWinners: emptyBoolMap(),
   logoCorrect: emptyTeamMap(),
+  songCorrect: emptyTeamMap(),
   rewards: emptyTeamMap()
 };
 let isHost = false;
@@ -284,9 +297,12 @@ onValue(roomRef, (snap) => {
     presence: d.presence || {},
     c3: g2.choice3 || {},
     c31: g2.choice31 || {},
+    q2AuthorVotes: g2.q2AuthorVotes || {},
+    q2AuthorAnswer: g2.q2AuthorAnswer || '',
     g1Scores: { ...emptyTeamMap(), ...(g2.g1Scores || {}) },
     tongueWinners: { ...emptyBoolMap(), ...(g2.tongueWinners || {}) },
     logoCorrect: { ...emptyTeamMap(), ...(g2.logoCorrect || {}) },
+    songCorrect: { ...emptyTeamMap(), ...(g2.songCorrect || {}) },
     rewards: { ...emptyTeamMap(), ...(g2.rewards || {}) }
   };
   document.getElementById('connBadge').textContent = '실시간 연결됨 / Connected';
@@ -316,15 +332,37 @@ window.pickChoice31 = async (teamKey) => {
   await set(ref(db, `rooms/${ROOM}/game2/choice31/${pKey(myName)}`), { name:myName, teamKey, at:Date.now() });
 };
 
-window.saveG1Score = async (teamKey, val) => {
-  await set(ref(db, `rooms/${ROOM}/game2/g1Scores/${teamKey}`), Number(val || 0));
+window.pickQ2AuthorVote = async (author) => {
+  if (isHost || !myName) return;
+  await set(ref(db, `rooms/${ROOM}/game2/q2AuthorVotes/${pKey(myName)}`), { name:myName, author, at:Date.now() });
 };
-window.toggleTongueWinner = async (teamKey, checked) => {
-  await set(ref(db, `rooms/${ROOM}/game2/tongueWinners/${teamKey}`), Boolean(checked));
+
+window.setQ2AuthorAnswer = (author) => update(g2Ref, { q2AuthorAnswer: author });
+
+window.applyQ2AuthorBonus = async () => {
+  if (!state.q2AuthorAnswer) return alert('먼저 Yihyun(이현) 또는 희정(Hee-Jeong) 정답 출제자를 선택해 주세요.');
+  const snap = await get(roomRef);
+  const d = snap.val() || {};
+  const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
+  const votes = d.game2?.q2AuthorVotes || {};
+  const ans = d.game2?.q2AuthorAnswer;
+
+  for (const k of Object.keys(indiv)) {
+    const basePart1 = indiv[k].part1Score !== undefined ? Number(indiv[k].part1Score) : Number(indiv[k].total || 0);
+    const g2TeamPts = Number(indiv[k].mg2Score || 0);
+    const bonus = votes[k]?.author === ans ? 1 : 0;
+    indiv[k].part1Score = basePart1;
+    indiv[k].mg2BonusScore = bonus;
+    indiv[k].total = Number((basePart1 + g2TeamPts + bonus).toFixed(1));
+  }
+  await update(roomRef, { individualScores: indiv });
+  alert(`G3 Q2 출제자(${ans === 'yihyun' ? 'Yihyun 이현' : '희정 Hee-Jeong'}) 정답자에게 +1점이 반영되었습니다!`);
 };
-window.saveLogoCorrect = async (teamKey, val) => {
-  await set(ref(db, `rooms/${ROOM}/game2/logoCorrect/${teamKey}`), Math.max(0, Number(val || 0)));
-};
+
+window.saveG1Score = (teamKey, val) => set(ref(db, `rooms/${ROOM}/game2/g1Scores/${teamKey}`), Number(val || 0));
+window.toggleTongueWinner = (teamKey, checked) => set(ref(db, `rooms/${ROOM}/game2/tongueWinners/${teamKey}`), Boolean(checked));
+window.saveLogoCorrect = (teamKey, val) => set(ref(db, `rooms/${ROOM}/game2/logoCorrect/${teamKey}`), Math.max(0, Number(val || 0)));
+window.saveSongCorrect = (teamKey, val) => set(ref(db, `rooms/${ROOM}/game2/songCorrect/${teamKey}`), Math.max(0, Number(val || 0)));
 
 function getSyncCounts() {
   const syncedCount = Object.keys(state.individualScores || {}).length;
@@ -332,46 +370,64 @@ function getSyncCounts() {
   return { syncedCount, rosterTotal };
 }
 
-function getTeamTotalMap() {
+function getTeamRawTotals() {
   const out = {};
   for (const t of TEAM_DEFS) {
     const g1 = Number(state.g1Scores?.[t.key] || 0);
     const g2 = state.tongueWinners?.[t.key] ? 2 : 0;
     const g3 = Number(state.logoCorrect?.[t.key] || 0) * 1;
-    out[t.key] = Number((g1 + g2 + g3).toFixed(1));
+    const g4 = Number(state.songCorrect?.[t.key] || 0) * 1;
+    out[t.key] = Number((g1 + g2 + g3 + g4).toFixed(1));
   }
   return out;
 }
 
+function getTierDistributionMap() {
+  const raw = getTeamRawTotals();
+  const sorted = [...TEAM_DEFS].sort((a, b) => raw[b.key] - raw[a.key]);
+  const out = {};
+  sorted.forEach((t, i) => {
+    if (i > 0 && raw[t.key] === raw[sorted[i - 1].key]) out[t.key] = out[sorted[i - 1].key];
+    else out[t.key] = TIER_POINTS[i] ?? 0;
+  });
+  return out;
+}
+
 window.applyG2Scores = async () => {
-  const totals = getTeamTotalMap();
+  const raw = getTeamRawTotals();
+  const rewards = getTierDistributionMap();
   const snap = await get(roomRef);
   const d = snap.val() || {};
   const indiv = JSON.parse(JSON.stringify(d.individualScores || {}));
   const c31 = d.game2?.choice31 || {};
+  const votes = d.game2?.q2AuthorVotes || {};
+  const ans = d.game2?.q2AuthorAnswer || '';
   const teamNameByKey = Object.fromEntries(TEAM_DEFS.map(t => [t.key, t.name]));
 
   const allKeys = new Set([...Object.keys(indiv), ...Object.keys(c31)]);
   for (const k of allKeys) {
     const entry = c31[k] || {};
     const tKey = entry.teamKey || indiv[k]?.g2TeamKey || '';
-    const g2Pts = tKey ? Number(totals[tKey] || 0) : 0;
+    const g2Pts = tKey ? Number(rewards[tKey] || 0) : 0;
+    const bonus = (ans && votes[k]?.author === ans) ? 1 : 0;
     const name = indiv[k]?.name || entry.name || decodeURIComponent(k);
     if (!indiv[k]) {
       indiv[k] = { name, teamName:'미배정', shared:0, delta21:0, delta22:0, delta23:0, adj:0, total:0 };
     }
     const basePart1 = indiv[k].part1Score !== undefined ? Number(indiv[k].part1Score) : Number(indiv[k].total || 0);
     indiv[k].part1Score = basePart1;
+    indiv[k].mg2RawTeamTotal = tKey ? raw[tKey] : 0;
     indiv[k].mg2Score = g2Pts;
+    indiv[k].mg2BonusScore = bonus;
     indiv[k].mg2BetScore = 0;
     indiv[k].g2TeamKey = tKey;
     indiv[k].g2Team = teamNameByKey[tKey] || '';
-    indiv[k].total = Number((basePart1 + g2Pts).toFixed(1));
+    indiv[k].total = Number((basePart1 + g2Pts + bonus).toFixed(1));
   }
 
   await update(roomRef, { individualScores: indiv });
-  await update(g2Ref, { rewards: totals, phase: 'g2_rank' });
-  alert('Game 1~3 점수가 개인 누적 점수에 반영되었습니다! / Scores applied!');
+  await update(g2Ref, { rawTotals: raw, rewards, phase: 'g2_rank' });
+  alert('팀 합산 순위(5/3/1/0) 및 개인 보너스가 최종 반영되었습니다! / Final Game 2 scores applied!');
 };
 
 function getTeamsMap() {
@@ -388,8 +444,9 @@ function getIndivRows() {
   return Object.entries(indiv).map(([k, e]) => {
     const part1 = e.part1Score !== undefined ? Number(e.part1Score) : Number(e.total || 0);
     const g2 = Number(e.mg2Score || 0);
+    const bonus = Number(e.mg2BonusScore || 0);
     const g2Team = e.g2Team || teamNameByKey[state.c31?.[k]?.teamKey] || '미배정';
-    return { name: e.name || decodeURIComponent(k), g2Team, part1, g2, total: Number((part1 + g2).toFixed(1)) };
+    return { name: e.name || decodeURIComponent(k), g2Team, part1, g2, bonus, total: Number((part1 + g2 + bonus).toFixed(1)) };
   }).sort((a, b) => b.total - a.total);
 }
 
@@ -431,11 +488,11 @@ function renderPlayer() {
       <div class="rule-box">
         <p>각 <b>4개의 팀</b>으로 나누어집니다.</p>
         <p>다음의 선택에 따라 4개의 팀으로 나누어 미니게임을 진행합니다.</p>
-        <p>팀별로 게임 진행 후 1등부터 4등까지 <b>+5, +3, +1, 0점</b>의 점수가 주어집니다. (미니게임별 수동 점수 합산 가능)</p>
+        <p>팀전 게임이 모두 끝난 뒤 합산 점수 순위대로 1등부터 4등까지 <b>+5, +3, +1, 0점</b>의 점수가 주어집니다.</p>
         <div class="en-block">
           <p>Participants will be divided into <b>4 teams</b>.</p>
           <p>Based on the upcoming choices, teams will be formed to play the minigames.</p>
-          <p>Reference tier points: <b>+5, +3, +1, and 0 points</b> (manual minigame scoring also supported).</p>
+          <p>After all team games end, final tier points (<b>+5, +3, +1, 0</b>) are awarded by total team ranking.</p>
         </div>
       </div>
     </div>`;
@@ -568,6 +625,39 @@ function renderPlayer() {
     renderSlideNav(); return;
   }
 
+  if (p === 'g3_q2_who') {
+    const mine = myName ? state.q2AuthorVotes?.[pKey(myName)]?.author : '';
+    const voteCnt = Object.keys(state.q2AuthorVotes || {}).length;
+    const canVote = !isHost && Boolean(myName);
+    el.innerHTML = `<div class="hero">
+      <h1>개인 보너스 · 방금 문제는 누가 냈을까요?</h1>
+      <p class="en">Individual Bonus · Who created the Q2 logo question?</p>
+      <p class="mut">정답 시 개인 <b>+1점</b> · 참여: <b>${voteCnt} / ${totalPlayers}명</b></p>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="${mine==='yihyun'?'pri':''}" ${canVote?'':'disabled'} onclick="pickQ2AuthorVote('yihyun')">Yihyun (이현)</button>
+        <button class="${mine==='heejung'?'pri':''}" ${canVote?'':'disabled'} onclick="pickQ2AuthorVote('heejung')">희정 (Hee-Jeong)</button>
+      </div>
+      ${mine ? `<p class="ok-txt" style="margin-top:12px">선택 완료: ${mine==='yihyun'?'Yihyun (이현)':'희정 (Hee-Jeong)'}</p>` : ''}
+    </div>`;
+    renderSlideNav(); return;
+  }
+
+  if (p === 'g2_intro_song') {
+    el.innerHTML = `<div class="hero">
+      <h1>Game 4. 노래 제목 맞추기</h1>
+      <p class="en">Game 4: Guess the Song Title from Lyrics</p>
+      <div class="rule-box">
+        <p>화면에 보여지는 노래의 가사를 보고, 제목을 맞춰주세요~!</p>
+        <p>맞춘 노래당 팀 <b>1점</b>. (총 3문제 · 가사 슬라이드 → 제목 공개 슬라이드)</p>
+        <div class="en-block">
+          <p>Guess the song title from the lyrics shown on screen!</p>
+          <p><b>1 point</b> per song for the team. (3 questions · Lyrics → Answer)</p>
+        </div>
+      </div>
+    </div>`;
+    renderSlideNav(); return;
+  }
+
   if (SLIDE_META[p]) {
     const s = SLIDE_META[p];
     el.innerHTML = `<div class="hero"><h2 style="margin:0 0 12px">${s.title}</h2>
@@ -578,21 +668,25 @@ function renderPlayer() {
   }
 
   if (p === 'g2_tally') {
-    el.innerHTML = `<div class="hero"><h1>점수 집계 중...</h1><p class="en">Tallying Team Scores...</p><p class="mut">진행자가 Game 1~3 점수를 집계하고 있습니다.</p></div>`;
+    const raw = getTeamRawTotals();
+    const dist = getTierDistributionMap();
+    const sorted = [...TEAM_DEFS].sort((a, b) => raw[b.key] - raw[a.key]);
+    el.innerHTML = `<h2>Game 2 팀 합산 순위 &amp; 점수 배분 (5 / 3 / 1 / 0)<span class="en-sub">Team Total Standings &amp; Tier Points</span></h2>` +
+      sorted.map((t, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${t.name}</b> <span class="mut">(팀 합계 ${raw[t.key]}점)</span></div><div class="rank-score">+${dist[t.key]}점</div></div>`).join('');
     renderSlideNav(); return;
   }
 
   if (p === 'g2_rank') {
     const rows = getIndivRows();
-    el.innerHTML = `<h2>Part 1 + Game 2 누적 개인 순위<span class="en-sub">Cumulative Individual Standings (Part 1 + Game 2)</span></h2>` + (rows.length
+    el.innerHTML = `<h2>최종 개인 점수 (Part 1 + Game 2)<span class="en-sub">Cumulative Individual Scores (Part 1 + Game 2)</span></h2>` + (rows.length
       ? rows.map((r, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${r.name}</b> <span class="mut">(${r.g2Team})</span>
-          <div class="mut">Part 1: ${r.part1}점 · Game 2: ${r.g2>=0?'+':''}${r.g2}점</div></div><div class="rank-score">${r.total}점</div></div>`).join('')
+          <div class="mut">Part 1: ${r.part1}점 · G2 팀배분: +${r.g2}점 · 보너스: +${r.bonus}점</div></div><div class="rank-score">${r.total}점</div></div>`).join('')
       : '<p class="mut">아직 연동된 점수가 없습니다.<span class="en-sub">No synced scores yet.</span></p>');
     renderSlideNav(); return;
   }
 
   if (p === 'to_mg3') {
-    el.innerHTML = `<div class="hero"><h1>Game 2 종료 · Game 3으로 이동합니다</h1><p class="en">End of Game 2 · Proceeding to Game 3</p><button class="pri" onclick="location.href='./quiz.html'">Game 3 (quiz.html) 열기</button></div>`;
+    el.innerHTML = `<div class="hero"><h1>Game 2 종료 · 3번째 파트로 이동합니다</h1><p class="en">End of Game 2 · Proceeding to Part 3</p><button class="pri" onclick="location.href='./quiz.html'">Game 3 (quiz.html) 열기</button></div>`;
     renderSlideNav(); return;
   }
 }
@@ -602,24 +696,27 @@ function renderHost() {
   const { syncedCount, rosterTotal } = getSyncCounts();
   const totalPlayers = Object.keys(state.players || {}).length || syncedCount;
   document.getElementById('c3Progress').textContent =
-    `점수 동기화: ${syncedCount}/${rosterTotal}명 · 선택 3: ${Object.keys(state.c3 || {}).length}/${totalPlayers} · 선택 3-1: ${Object.keys(state.c31 || {}).length}/${totalPlayers}`;
+    `점수 동기화: ${syncedCount}/${rosterTotal}명 · 선택 3: ${Object.keys(state.c3 || {}).length}/${totalPlayers} · 선택 3-1: ${Object.keys(state.c31 || {}).length}/${totalPlayers} · G3 Q2 출제자 투표: ${Object.keys(state.q2AuthorVotes || {}).length}/${totalPlayers}`;
 
   const tMap = getTeamsMap();
-  const totals = getTeamTotalMap();
+  const raw = getTeamRawTotals();
+  const dist = getTierDistributionMap();
   document.getElementById('g2TeamScoreBody').innerHTML = TEAM_DEFS.map(t => `<tr>
     <td><b>${t.name}</b></td>
     <td>그룹 ${t.group}</td>
     <td>${tMap[t.key].length}명</td>
     <td><input class="mini" type="number" step="0.5" value="${state.g1Scores[t.key] ?? 0}" onchange="saveG1Score('${t.key}', this.value)" /></td>
-    <td><label><input type="checkbox" ${state.tongueWinners[t.key] ? 'checked' : ''} onchange="toggleTongueWinner('${t.key}', this.checked)" /> +2점</label></td>
+    <td><label><input type="checkbox" ${state.tongueWinners[t.key] ? 'checked' : ''} onchange="toggleTongueWinner('${t.key}', this.checked)" /> +2</label></td>
     <td><input class="mini" type="number" min="0" max="5" value="${state.logoCorrect[t.key] ?? 0}" onchange="saveLogoCorrect('${t.key}', this.value)" /></td>
-    <td><b>${totals[t.key] ?? 0}점</b></td>
+    <td><input class="mini" type="number" min="0" max="3" value="${state.songCorrect[t.key] ?? 0}" onchange="saveSongCorrect('${t.key}', this.value)" /></td>
+    <td><b>${raw[t.key]}점</b></td>
+    <td><span class="badge ok">+${dist[t.key]}점</span></td>
   </tr>`).join('');
 
   const rows = getIndivRows();
   document.getElementById('g2IndivBody').innerHTML = rows.length
-    ? rows.map((r, i) => `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.g2Team}</td><td>${r.part1}</td><td>${r.g2>=0?'+':''}${r.g2}</td><td><b>${r.total}</b></td></tr>`).join('')
-    : `<tr><td colspan="6" class="mut">연동된 참가자가 없습니다.</td></tr>`;
+    ? rows.map((r, i) => `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.g2Team}</td><td>${r.part1}</td><td>+${r.g2}</td><td>+${r.bonus}</td><td><b>${r.total}</b></td></tr>`).join('')
+    : `<tr><td colspan="7" class="mut">연동된 참가자가 없습니다.</td></tr>`;
 }
 
 renderPlayer();
