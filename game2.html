@@ -78,8 +78,8 @@
     <div class="row" style="margin-bottom:10px">
       <button data-phase="g2_lobby" onclick="setPhase('g2_lobby')">1. 대기</button>
       <button data-phase="g2_guide" onclick="setPhase('g2_guide')">2. 4팀 안내</button>
-      <button data-phase="choice3" onclick="setPhase('choice3')">3. 선택 3</button>
-      <button data-phase="choice3_1" onclick="setPhase('choice3_1')">4. 선택 3-1</button>
+      <button data-phase="choice3" onclick="setPhase('choice3')">3. 선택 3 (간점/맛점)</button>
+      <button data-phase="choice3_1" onclick="setPhase('choice3_1')">4. 선택 3-1 (식당)</button>
       <button data-phase="g2_teams" onclick="setPhase('g2_teams')">5. 4팀 공개</button>
       <button data-phase="g2_motto" onclick="setPhase('g2_motto')">6. 팀 구호</button>
       <button data-phase="g2_intro_emoji" onclick="setPhase('g2_intro_emoji')">G1 설명</button>
@@ -127,7 +127,7 @@
       <table>
         <thead>
           <tr>
-            <th>팀명</th><th>그룹</th><th>인원</th>
+            <th>팀명</th><th>구분</th><th>인원</th>
             <th>G1 이모지(수동)</th>
             <th>G2 잰말(2점)</th>
             <th>G3 로고(1점/개)</th>
@@ -165,10 +165,10 @@ const DEVICE_ID = localStorage.getItem('ess_dev_id') || (crypto.randomUUID ? cry
 localStorage.setItem('ess_dev_id', DEVICE_ID);
 
 const TEAM_DEFS = [
-  { key:'teamA', name:'Team A', group:'A' },
-  { key:'teamB', name:'Team B', group:'A' },
-  { key:'teamC', name:'Team C', group:'B' },
-  { key:'teamD', name:'Team D', group:'B' }
+  { key:'teamA', name:'학식', nameEn:'Cafeteria', group:'간점 · Light Lunch' },
+  { key:'teamB', name:'아만도', nameEn:'Amando', group:'간점 · Light Lunch' },
+  { key:'teamC', name:'복성각', nameEn:'Bokseonggak', group:'맛점 · Hearty Lunch' },
+  { key:'teamD', name:'도토리칼국수', nameEn:'Dotori Kalguksu', group:'맛점 · Hearty Lunch' }
 ];
 const TIER_POINTS = [5, 3, 1, 0];
 
@@ -219,8 +219,8 @@ const SLIDE_ORDER = [
 ];
 
 const PHASE_LABELS = {
-  g2_lobby:'1. 대기 / Lobby', g2_guide:'2. 4팀 안내 / Guide', choice3:'3. 선택 3 / Choice 3',
-  choice3_1:'4. 선택 3-1 / Choice 3-1', g2_teams:'5. 4팀 공개 / Teams', g2_motto:'6. 팀 구호 / Motto',
+  g2_lobby:'1. 대기 / Lobby', g2_guide:'2. 4팀 안내 / Guide', choice3:'3. 선택 3 (간점/맛점)',
+  choice3_1:'4. 선택 3-1 (식당)', g2_teams:'5. 4팀 공개 / Teams', g2_motto:'6. 팀 구호 / Motto',
   g2_intro_emoji:'Game 1 설명',
   g2_q1_q:'G1 Q1 문제', g2_q1_a:'G1 Q1 정답', g2_q2_q:'G1 Q2 문제', g2_q2_a:'G1 Q2 정답',
   g2_q3_q:'G1 Q3 문제', g2_q3_a:'G1 Q3 정답', g2_q4_q:'G1 Q4 문제', g2_q4_a:'G1 Q4 정답', g2_q5_q:'G1 Q5 문제', g2_q5_a:'G1 Q5 정답',
@@ -507,14 +507,14 @@ function renderPlayer() {
     const mine = myName ? state.c3?.[pKey(myName)]?.choice : '';
     const canVote = !isHost && Boolean(myName);
     el.innerHTML = `<div class="hero">
-      <h1>선택 3</h1>
-      <p class="en">Choice 3</p>
+      <h1>선택 3: 간점 vs 맛점</h1>
+      <p class="en">Choice 3: Light Lunch vs. Hearty Lunch</p>
       <p class="mut">참여 현황: <b>${c3Count} / ${totalPlayers}명</b><span class="en-sub">Submitted: ${c3Count} / ${totalPlayers}</span></p>
       <div class="row" style="justify-content:center;margin-top:16px">
-        <button class="${mine==='groupA'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('groupA')">A. 그룹 A / Group A</button>
-        <button class="${mine==='groupB'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('groupB')">B. 그룹 B / Group B</button>
+        <button class="${mine==='groupA'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('groupA')">간점 (간단한 점심) / Light Lunch</button>
+        <button class="${mine==='groupB'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice3('groupB')">맛점 (맛있는 점심) / Hearty Lunch</button>
       </div>
-      ${mine ? `<p class="ok-txt" style="margin-top:12px">선택 완료: ${mine==='groupA'?'A. 그룹 A':'B. 그룹 B'}</p>` : ''}
+      ${mine ? `<p class="ok-txt" style="margin-top:12px">선택 완료: ${mine==='groupA'?'간점 (간단한 점심) / Light Lunch':'맛점 (맛있는 점심) / Hearty Lunch'}</p>` : ''}
     </div>`;
     renderSlideNav(); return;
   }
@@ -524,18 +524,18 @@ function renderPlayer() {
     const myC31 = myName ? state.c31?.[pKey(myName)]?.teamKey : '';
     const canVote = !isHost && Boolean(myName) && Boolean(myC3);
     const btns = myC3 === 'groupA'
-      ? `<button class="${myC31==='teamA'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamA')">Team A</button>
-         <button class="${myC31==='teamB'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamB')">Team B</button>`
+      ? `<button class="${myC31==='teamA'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamA')">학식 / Cafeteria</button>
+         <button class="${myC31==='teamB'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamB')">아만도 / Amando</button>`
       : myC3 === 'groupB'
-      ? `<button class="${myC31==='teamC'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamC')">Team C</button>
-         <button class="${myC31==='teamD'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamD')">Team D</button>`
+      ? `<button class="${myC31==='teamC'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamC')">복성각 / Bokseonggak</button>
+         <button class="${myC31==='teamD'?'pri':''}" ${canVote?'':'disabled'} onclick="pickChoice31('teamD')">도토리칼국수 / Dotori Kalguksu</button>`
       : `<p class="mut">진행 화면 (선택 3 미완료 시 선택 불가)<span class="en-sub">Host view (Complete Choice 3 to vote)</span></p>`;
     el.innerHTML = `<div class="hero">
-      <h1>선택 3-1 (${myC3==='groupA'?'그룹 A 분기':myC3==='groupB'?'그룹 B 분기':'세부 팀 선택'})</h1>
-      <p class="en">Choice 3-1 (Team Selection)</p>
+      <h1>선택 3-1 (${myC3==='groupA'?'간점 · Light Lunch':myC3==='groupB'?'맛점 · Hearty Lunch':'세부 선택'})</h1>
+      <p class="en">Choice 3-1 (Spot Selection)</p>
       <p class="mut">참여 현황: <b>${c31Count} / ${totalPlayers}명</b></p>
       <div class="row" style="justify-content:center;margin-top:16px">${btns}</div>
-      ${myC31 ? `<p class="ok-txt" style="margin-top:12px">배정 완료: <b>${TEAM_DEFS.find(t=>t.key===myC31)?.name || ''}</b></p>` : ''}
+      ${myC31 ? `<p class="ok-txt" style="margin-top:12px">배정 완료: <b>${TEAM_DEFS.find(t=>t.key===myC31)?.name || ''} (${TEAM_DEFS.find(t=>t.key===myC31)?.nameEn || ''})</b></p>` : ''}
     </div>`;
     renderSlideNav(); return;
   }
@@ -543,7 +543,7 @@ function renderPlayer() {
   if (p === 'g2_teams') {
     const tMap = getTeamsMap();
     el.innerHTML = `<h2>Game 2 · 4팀 공개<span class="en-sub">Game 2 · 4 Teams Revealed</span></h2><div class="grid2">${
-      TEAM_DEFS.map(t => `<div class="q-item"><b>${t.name}</b> <span class="mut">(그룹 ${t.group} · ${tMap[t.key].length}명)</span>
+      TEAM_DEFS.map(t => `<div class="q-item"><b>${t.name} <span class="mut">/ ${t.nameEn}</span></b> <span class="mut">(${t.group} · ${tMap[t.key].length}명)</span>
         <div style="margin-top:8px">${tMap[t.key].map(n => `<span class="chip">${n}</span>`).join('') || '<span class="mut">인원 없음</span>'}</div></div>`).join('')
     }</div>`;
     renderSlideNav(); return;
@@ -685,7 +685,7 @@ function renderPlayer() {
     const dist = getTierDistributionMap();
     const sorted = [...TEAM_DEFS].sort((a, b) => raw[b.key] - raw[a.key]);
     el.innerHTML = `<h2>Game 2 팀 합산 순위 &amp; 점수 배분 (5 / 3 / 1 / 0)<span class="en-sub">Team Total Standings &amp; Tier Points</span></h2>` +
-      sorted.map((t, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${t.name}</b> <span class="mut">(팀 합계 ${raw[t.key]}점)</span></div><div class="rank-score">+${dist[t.key]}점</div></div>`).join('');
+      sorted.map((t, i) => `<div class="q-item rank-row"><div><b>${i+1}위. ${t.name} <span class="mut">/ ${t.nameEn}</span></b> <span class="mut">(팀 합계 ${raw[t.key]}점)</span></div><div class="rank-score">+${dist[t.key]}점</div></div>`).join('');
     renderSlideNav(); return;
   }
 
@@ -715,8 +715,8 @@ function renderHost() {
   const raw = getTeamRawTotals();
   const dist = getTierDistributionMap();
   document.getElementById('g2TeamScoreBody').innerHTML = TEAM_DEFS.map(t => `<tr>
-    <td><b>${t.name}</b></td>
-    <td>그룹 ${t.group}</td>
+    <td><b>${t.name}</b> <span class="mut">/ ${t.nameEn}</span></td>
+    <td>${t.group}</td>
     <td>${tMap[t.key].length}명</td>
     <td><input class="mini" type="number" step="0.5" value="${state.g1Scores[t.key] ?? 0}" onchange="saveG1Score('${t.key}', this.value)" /></td>
     <td><label><input type="checkbox" ${state.tongueWinners[t.key] ? 'checked' : ''} onchange="toggleTongueWinner('${t.key}', this.checked)" /> +2</label></td>
